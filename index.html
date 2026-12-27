@@ -296,9 +296,21 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 10px 0;
+        padding: 10px 4px;
         border-bottom: 1px solid #f1f5f9;
         gap: 8px;
+        cursor: pointer;
+        border-radius: 8px;
+      }
+      .record-item:active {
+        background: #f8fafc;
+      }
+      .btn-danger {
+        background-color: #ef4444;
+        color: #fff;
+      }
+      .btn-danger.confirming {
+        background-color: #b91c1c;
       }
       .record-item:last-child {
         border-bottom: none;
@@ -530,6 +542,47 @@
             </select>
           </div>
           <div id="recordList"></div>
+        </div>
+      </div>
+
+      <!-- 내역 수정 / 삭제 모달 (배경 클릭 닫힘 방지) -->
+      <div id="editModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h3 class="modal-title">내역 수정 / 삭제</h3>
+            <button type="button" class="modal-close-x" onclick="closeEditModal()">✕</button>
+          </div>
+          <div class="input-group">
+            <label for="editDate">날짜</label>
+            <input type="date" id="editDate" required />
+          </div>
+          <div class="input-group hidden" id="editChildGroup">
+            <label for="editChild">대상 자녀</label>
+            <select id="editChild">
+              <option value="은서">은서</option>
+              <option value="준서">준서</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="editType">구분</label>
+            <select id="editType">
+              <option value="지출">지출 (쓴 돈)</option>
+              <option value="수입">수입 (용돈)</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="editItem">항목</label>
+            <input type="text" id="editItem" maxlength="40" required />
+          </div>
+          <div class="input-group">
+            <label for="editAmount">금액 (원)</label>
+            <input type="number" id="editAmount" min="1" inputmode="numeric" required />
+          </div>
+          <div id="editError" class="error-text"></div>
+          <div class="modal-actions">
+            <button type="button" id="editDeleteBtn" class="btn-danger" onclick="handleDeleteClick()">삭제</button>
+            <button type="button" id="editSaveBtn" onclick="submitEditData()">수정 저장</button>
+          </div>
         </div>
       </div>
 
@@ -922,14 +975,15 @@
           if (r.type === '수입') totalIn += Number(r.amount || 0);
           else totalOut += Number(r.amount || 0);
         });
-        sumEl.textContent = '조회 합계: 수입 +' + totalIn.toLocaleString() + '원 / 지출 -' + totalOut.toLocaleString() + '원';
+        sumEl.textContent = '조회 합계: 수입 +' + totalIn.toLocaleString() + '원 / 지출 -' + totalOut.toLocaleString() + '원 (내역 누르면 수정·삭제)';
 
         if (filtered.length === 0) {
           listEl.innerHTML = '<div class="empty-msg">아직 기록된 내역이 없습니다.</div>';
           return;
         }
 
-        listEl.innerHTML = filtered.map(function (r) {
+        window._filteredRecords = filtered;
+        listEl.innerHTML = filtered.map(function (r, idx) {
           var isIncome = r.type === '수입';
           var sign = isIncome ? '+' : '-';
           var amtClass = isIncome ? 'amount-in' : 'amount-out';
@@ -944,7 +998,7 @@
           }
 
           return (
-            '<div class="record-item">' +
+            '<div class="record-item" onclick="openEditModal(' + idx + ')">' +
               '<div>' +
                 '<div class="record-title">' + escapeHtml(r.item) + '</div>' +
                 '<div class="record-meta">' + metaParts.join(' · ') + '</div>' +
@@ -1006,6 +1060,142 @@
           });
       }
 
+      var editingRecord = null;
+      var deleteConfirmTimer = null;
+
+      function openEditModal(idx) {
+        if (!currentUser || !window._filteredRecords || !window._filteredRecords[idx]) return;
+        editingRecord = window._filteredRecords[idx];
+        var isAdmin = currentUser.role === '관리자';
+
+        var childGroup = document.getElementById('editChildGroup');
+        if (isAdmin) {
+          childGroup.classList.remove('hidden');
+          document.getElementById('editChild').value = editingRecord.child || '은서';
+        } else {
+          childGroup.classList.add('hidden');
+        }
+
+        document.getElementById('editDate').value = editingRecord.date || getTodayString();
+        document.getElementById('editType').value = editingRecord.type || '지출';
+        document.getElementById('editItem').value = editingRecord.item || '';
+        document.getElementById('editAmount').value = editingRecord.amount || '';
+        document.getElementById('editError').textContent = '';
+
+        resetDeleteConfirm();
+        document.getElementById('editModal').classList.remove('hidden');
+      }
+
+      function closeEditModal() {
+        editingRecord = null;
+        resetDeleteConfirm();
+        document.getElementById('editModal').classList.add('hidden');
+      }
+
+      function resetDeleteConfirm() {
+        if (deleteConfirmTimer) {
+          clearTimeout(deleteConfirmTimer);
+          deleteConfirmTimer = null;
+        }
+        var delBtn = document.getElementById('editDeleteBtn');
+        delBtn.className = 'btn-danger';
+        delBtn.textContent = '삭제';
+        delBtn.disabled = false;
+      }
+
+      function handleDeleteClick() {
+        if (!currentUser || !editingRecord) return;
+        var delBtn = document.getElementById('editDeleteBtn');
+        if (!delBtn.classList.contains('confirming')) {
+          delBtn.classList.add('confirming');
+          delBtn.textContent = '한 번 더 누르면 삭제';
+          deleteConfirmTimer = setTimeout(resetDeleteConfirm, 3000);
+          return;
+        }
+
+        if (deleteConfirmTimer) clearTimeout(deleteConfirmTimer);
+        delBtn.disabled = true;
+        delBtn.textContent = '삭제 중...';
+        document.getElementById('editSaveBtn').disabled = true;
+
+        callGasApi('changePassword', { payload: {
+            loginName: currentUser.name,
+            loginPw: currentUser.pw,
+            targetName: targetName,
+            newPw: newPw
+          } }, function (res) {
+            document.getElementById('editSaveBtn').disabled = false;
+            resetDeleteConfirm();
+            if (!res || !res.ok) {
+              document.getElementById('editError').textContent = (res && res.message) ? res.message : '삭제에 실패했습니다.';
+              return;
+            }
+            closeEditModal();
+            renderDashboard(res);
+            showToast('내역이 삭제되었습니다.', 'success');
+          }, function (err) {
+            document.getElementById('editSaveBtn').disabled = false;
+            resetDeleteConfirm();
+            document.getElementById('editError').textContent = '오류가 발생했습니다: ' + (err && err.message ? err.message : String(err));
+          })
+          .deleteData({
+            loginName: currentUser.name,
+            loginPw: currentUser.pw,
+            rowIndex: editingRecord.rowIndex,
+            recordTime: editingRecord.recordTime
+          });
+      }
+
+      function submitEditData() {
+        if (!currentUser || !editingRecord) return;
+        var isAdmin = currentUser.role === '관리자';
+        var dateVal = document.getElementById('editDate').value;
+        var childVal = isAdmin ? document.getElementById('editChild').value : currentUser.name;
+        var typeVal = document.getElementById('editType').value;
+        var itemVal = document.getElementById('editItem').value.trim();
+        var amountVal = Number(document.getElementById('editAmount').value);
+        var errEl = document.getElementById('editError');
+        errEl.textContent = '';
+
+        if (!dateVal || !itemVal || !amountVal || amountVal <= 0) {
+          errEl.textContent = '날짜, 항목, 금액(1원 이상)을 모두 입력해 주세요.';
+          return;
+        }
+
+        var btn = document.getElementById('editSaveBtn');
+        btn.disabled = true;
+        btn.textContent = '저장 중...';
+        document.getElementById('editDeleteBtn').disabled = true;
+
+        callGasApi('updateData', { payload: {
+            loginName: currentUser.name,
+            loginPw: currentUser.pw,
+            rowIndex: editingRecord.rowIndex,
+            recordTime: editingRecord.recordTime,
+            date: dateVal,
+            child: childVal,
+            type: typeVal,
+            item: itemVal,
+            amount: amountVal
+          } }, function (res) {
+            btn.disabled = false;
+            btn.textContent = '수정 저장';
+            document.getElementById('editDeleteBtn').disabled = false;
+            if (!res || !res.ok) {
+              errEl.textContent = (res && res.message) ? res.message : '수정에 실패했습니다.';
+              return;
+            }
+            closeEditModal();
+            renderDashboard(res);
+            showToast('내역이 수정되었습니다.', 'success');
+          }, function (err) {
+            btn.disabled = false;
+            btn.textContent = '수정 저장';
+            document.getElementById('editDeleteBtn').disabled = false;
+            errEl.textContent = '오류가 발생했습니다: ' + (err && err.message ? err.message : String(err));
+          });
+      }
+
       function openPwModal() {
         if (!currentUser) return;
         var isAdmin = currentUser.role === '관리자';
@@ -1064,12 +1254,8 @@
         btn.disabled = true;
         btn.textContent = '변경 중...';
 
-        callGasApi('changePassword', { payload: {
-            loginName: currentUser.name,
-            loginPw: currentUser.pw,
-            targetName: targetName,
-            newPw: newPw
-          } }, function (res) {
+        google.script.run
+          .withSuccessHandler(function (res) {
             btn.disabled = false;
             btn.textContent = '변경 저장';
 
@@ -1086,7 +1272,8 @@
             }
             closePwModal();
             showToast(res.targetName + ' 비밀번호가 변경되었습니다.', 'success');
-          }, function (err) {
+          })
+          .withFailureHandler(function (err) {
             btn.disabled = false;
             btn.textContent = '변경 저장';
             errEl.textContent = '오류가 발생했습니다: ' + (err && err.message ? err.message : String(err));
