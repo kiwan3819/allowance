@@ -6,228 +6,272 @@
     <title>우리집 용돈기입장</title>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="용돈기입장" />
-    <meta name="theme-color" content="#f3f6fb" />
+    <meta name="theme-color" content="#fbf8f1" />
     <base target="_top" />
     <style>
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      :root {
+        --bg: #fbf8f1;
+        --card: #ffffff;
+        --ink: #1f2937;
+        --muted: #6b7280;
+        --line: #f0ece3;
+        --in: #15803d;
+        --in-bg: #dcfce7;
+        --out: #dc2626;
+        --out-bg: #fee2e2;
+        --accent: #f59e0b;
+        --accent-soft: #fef3c7;
+        --primary: #2563eb;
+      }
       body {
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        background-color: #f3f6fb;
-        color: #1f2937;
+        background-color: var(--bg);
+        color: var(--ink);
         margin: 0;
-        padding: 14px 14px 48px;
+        padding: 12px 12px 56px;
       }
       .container {
         max-width: 480px;
         margin: 0 auto;
       }
-      .hidden {
-        display: none !important;
-      }
+      .hidden { display: none !important; }
+
+      /* 상단 바 */
       .top-bar {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 12px;
-        gap: 8px;
+        margin-bottom: 10px;
+        gap: 6px;
       }
       .top-bar h2 {
         margin: 0;
-        font-size: 19px;
+        font-size: 18px;
         font-weight: 800;
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 6px;
+        gap: 5px;
       }
       .top-actions {
         display: flex;
-        gap: 6px;
+        gap: 5px;
         align-items: center;
         flex-shrink: 0;
       }
-      .logout-btn {
-        width: auto;
-        padding: 6px 11px;
-        font-size: 12.5px;
-        font-weight: 600;
-        background-color: #e5e7eb;
-        color: #374151;
-        border-radius: 8px;
-      }
-      .sub-btn {
+      .pill-btn {
         width: auto;
         padding: 6px 10px;
-        font-size: 12.5px;
-        font-weight: 600;
-        background-color: #eff6ff;
-        color: #1d4ed8;
-        border-radius: 8px;
-      }
-      .card {
+        font-size: 12px;
+        font-weight: 700;
+        border-radius: 9px;
         background: #fff;
-        border-radius: 14px;
-        padding: 15px;
-        margin-bottom: 12px;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+        color: #374151;
+        border: 1px solid #e5e0d5;
       }
-      .login-title {
-        text-align: center;
-        margin: 4px 0 18px;
-        font-size: 22px;
-        font-weight: 800;
-      }
+      .pill-btn.blue { background: #eff6ff; color: #1d4ed8; border-color: #dbeafe; }
+      .pill-btn.amber { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+
       .badge {
         display: inline-block;
-        font-size: 11.5px;
+        font-size: 11px;
         font-weight: 700;
-        padding: 2px 8px;
+        padding: 2px 7px;
         border-radius: 999px;
         background: #dbeafe;
         color: #1d4ed8;
-        vertical-align: middle;
       }
+
+      /* 메인 3탭 네비게이션 (기록 | 달력 | 통계) */
+      .nav-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        background: #f1ede4;
+        padding: 4px;
+        border-radius: 13px;
+        margin-bottom: 12px;
+      }
+      .nav-tab {
+        padding: 9px 6px;
+        font-size: 13.5px;
+        font-weight: 700;
+        border-radius: 10px;
+        background: transparent;
+        color: #6b7280;
+        border: none;
+      }
+      .nav-tab.active {
+        background: #fff;
+        color: #111827;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      }
+
+      /* 카드 */
+      .card {
+        background: var(--card);
+        border-radius: 16px;
+        padding: 14px;
+        margin-bottom: 12px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.045);
+        border: 1px solid rgba(0, 0, 0, 0.03);
+      }
+      .login-title {
+        text-align: center;
+        margin: 6px 0 18px;
+        font-size: 22px;
+        font-weight: 800;
+      }
+
+      /* 잔액 + 입출금 총합 카드 */
       .balance-grid {
         display: flex;
-        gap: 10px;
+        gap: 8px;
       }
       .balance-box {
         flex: 1;
-        background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
-        border: 1px solid #dbeafe;
-        border-radius: 12px;
-        padding: 12px 10px;
+        background: #fffdf8;
+        border: 1px solid #f0e6d2;
+        border-radius: 13px;
+        padding: 11px 8px;
         text-align: center;
       }
       .balance-name {
-        font-size: 12.5px;
-        font-weight: 600;
+        font-size: 12px;
+        font-weight: 700;
         color: #4b5563;
-        margin-bottom: 4px;
+        margin-bottom: 3px;
       }
       .balance-amount {
-        font-size: 21px;
+        font-size: 19px;
         font-weight: 800;
-        color: #1d4ed8;
-        letter-spacing: -0.3px;
+        color: #111827;
+        letter-spacing: -0.4px;
       }
+      .balance-sub {
+        margin-top: 5px;
+        font-size: 11px;
+        font-weight: 700;
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .txt-in { color: var(--in); }
+      .txt-out { color: var(--out); }
+
+      /* 폼 요소 */
       .grid-2 {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 10px;
+        gap: 8px;
       }
-      .input-group {
-        margin-bottom: 11px;
-      }
+      .input-group { margin-bottom: 10px; }
       label {
         display: block;
-        font-size: 12.5px;
+        font-size: 12px;
         font-weight: 700;
-        margin-bottom: 5px;
+        margin-bottom: 4px;
         color: #4b5563;
       }
       input, select {
         width: 100%;
-        padding: 10px 12px;
+        padding: 9px 11px;
         font-size: 16px;
-        border: 1px solid #d1d5db;
+        border: 1px solid #ddd7cb;
         border-radius: 10px;
         background: #fff;
         color: #111827;
       }
       input:focus, select:focus {
         outline: none;
-        border-color: #2563eb;
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
       }
       button {
         width: 100%;
-        padding: 12px;
-        font-size: 15.5px;
+        padding: 11px;
+        font-size: 15px;
         font-weight: 700;
-        background-color: #2563eb;
+        background-color: var(--primary);
         color: #fff;
         border: none;
-        border-radius: 10px;
+        border-radius: 11px;
         cursor: pointer;
         transition: transform 0.06s ease, opacity 0.15s ease;
       }
-      button:active {
-        transform: scale(0.98);
-      }
-      button:disabled {
-        background-color: #93c5fd;
-        cursor: not-allowed;
-      }
-      /* 구분 세그먼트 토글 */
+      button:active { transform: scale(0.98); }
+      button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+      /* 지출/수입 세그먼트 */
       .seg-group {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 6px;
-        background: #f1f5f9;
+        background: #f3efe6;
         padding: 4px;
         border-radius: 11px;
       }
       .seg-btn {
-        padding: 9px 10px;
-        font-size: 14px;
+        padding: 8px 10px;
+        font-size: 13.5px;
         font-weight: 700;
         border-radius: 8px;
         background: transparent;
-        color: #64748b;
+        color: #6b7280;
       }
       .seg-btn.active-out {
         background: #fff;
-        color: #dc2626;
+        color: var(--out);
         box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
       }
       .seg-btn.active-in {
         background: #fff;
-        color: #16a34a;
+        color: var(--in);
         box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
       }
-      /* 자주 쓰는 항목 & 빠른 금액 칩 */
+
+      /* 칩 & 빠른 금액 */
       .chip-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 6px;
+        margin-bottom: 5px;
       }
-      .chip-header label {
-        margin: 0;
-      }
+      .chip-header label { margin: 0; }
       .chip-manage-link {
         width: auto;
         padding: 2px 8px;
-        font-size: 11.5px;
-        font-weight: 600;
-        background: #f1f5f9;
-        color: #475569;
+        font-size: 11px;
+        font-weight: 700;
+        background: #f3efe6;
+        color: #4b5563;
         border-radius: 6px;
       }
       .chip-wrap {
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
-        margin-bottom: 8px;
+        gap: 5px;
+        margin-bottom: 7px;
       }
       .chip-btn {
         width: auto;
-        padding: 6px 11px;
-        font-size: 13px;
+        padding: 5px 10px;
+        font-size: 12.5px;
         font-weight: 600;
-        background: #f1f5f9;
-        color: #334155;
+        background: #f8f5ee;
+        color: #374151;
         border-radius: 999px;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #e7e1d4;
         display: inline-flex;
         align-items: center;
         gap: 4px;
       }
       .chip-btn.selected {
-        background: #dbeafe;
-        color: #1d4ed8;
-        border-color: #93c5fd;
+        background: var(--accent-soft);
+        color: #92400e;
+        border-color: #fcd34d;
       }
       .chip-btn.add-chip {
         background: #fff;
@@ -238,34 +282,70 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 16px;
-        height: 16px;
+        width: 15px;
+        height: 15px;
         border-radius: 50%;
         background: #ef4444;
         color: #fff;
         font-size: 11px;
-        line-height: 1;
-        margin-left: 2px;
       }
       .quick-amt-wrap {
         display: flex;
-        gap: 6px;
+        gap: 5px;
         margin-top: 6px;
       }
       .quick-amt-btn {
         flex: 1;
         padding: 6px 4px;
-        font-size: 12.5px;
-        font-weight: 600;
-        background: #f8fafc;
-        color: #334155;
-        border: 1px solid #e2e8f0;
+        font-size: 12px;
+        font-weight: 700;
+        background: #f8f5ee;
+        color: #374151;
+        border: 1px solid #e7e1d4;
         border-radius: 8px;
       }
-      .quick-amt-btn.reset {
-        flex: 0.7;
-        color: #64748b;
+      .quick-amt-btn.reset { flex: 0.7; color: #6b7280; }
+
+      /* 사진 첨부 영역 */
+      .photo-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
       }
+      .photo-pick-btn {
+        width: auto;
+        padding: 7px 12px;
+        font-size: 12.5px;
+        font-weight: 700;
+        background: #f8f5ee;
+        color: #374151;
+        border: 1px solid #e2dac9;
+        border-radius: 9px;
+      }
+      .photo-preview-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .photo-thumb {
+        width: 44px;
+        height: 44px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        cursor: pointer;
+      }
+      .photo-del-btn {
+        width: auto;
+        padding: 4px 8px;
+        font-size: 11px;
+        background: #fee2e2;
+        color: #b91c1c;
+        border-radius: 6px;
+      }
+
+      /* 내역 목록 */
       .list-header {
         display: flex;
         justify-content: space-between;
@@ -273,144 +353,303 @@
         margin-bottom: 8px;
         gap: 8px;
       }
-      .list-header-left {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-      }
-      .list-header h3 {
-        margin: 0;
-        font-size: 15.5px;
-        font-weight: 800;
-      }
-      .list-summary {
-        font-size: 11.5px;
-        color: #64748b;
-        font-weight: 600;
-      }
-      .list-header select {
-        width: auto;
-        padding: 6px 10px;
-        font-size: 13px;
-      }
+      .list-header h3 { margin: 0; font-size: 15px; font-weight: 800; }
+      .list-summary { font-size: 11.5px; font-weight: 700; margin-top: 2px; color: #6b7280; }
+      .list-header select { width: auto; padding: 5px 9px; font-size: 12.5px; }
+
       .record-item {
+        padding: 9px 8px 9px 10px;
+        border-bottom: 1px solid var(--line);
+        cursor: pointer;
+        border-left: 3px solid transparent;
+        border-radius: 4px;
+        margin-bottom: 2px;
+      }
+      .record-item.type-in { border-left-color: var(--in); background: rgba(220, 252, 231, 0.22); }
+      .record-item.type-out { border-left-color: var(--out); }
+      .record-item:last-child { border-bottom: none; }
+      .record-item:active { background: #f5f2eb; }
+      .record-main {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 10px 4px;
-        border-bottom: 1px solid #f1f5f9;
         gap: 8px;
-        cursor: pointer;
-        border-radius: 8px;
-      }
-      .record-item:active {
-        background: #f8fafc;
-      }
-      .btn-danger {
-        background-color: #ef4444;
-        color: #fff;
-      }
-      .btn-danger.confirming {
-        background-color: #b91c1c;
-      }
-      .record-item:last-child {
-        border-bottom: none;
       }
       .record-title {
         font-size: 14.5px;
-        font-weight: 600;
+        font-weight: 700;
         color: #111827;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-wrap: wrap;
       }
-      .record-meta {
-        font-size: 12px;
-        color: #6b7280;
-        margin-top: 2px;
-      }
-      .amount-in {
-        font-size: 15px;
+      .tag-pill {
+        display: inline-block;
+        font-size: 10.5px;
         font-weight: 700;
-        color: #16a34a;
-        white-space: nowrap;
+        padding: 1px 6px;
+        border-radius: 999px;
       }
-      .amount-out {
-        font-size: 15px;
-        font-weight: 700;
-        color: #dc2626;
-        white-space: nowrap;
+      .tag-in { background: var(--in-bg); color: var(--in); }
+      .tag-out { background: var(--out-bg); color: var(--out); }
+      .tag-edit { background: #fef3c7; color: #92400e; }
+      .tag-photo { background: #e0e7ff; color: #3730a3; }
+
+      .record-meta { font-size: 11.5px; color: #6b7280; margin-top: 2px; }
+      .amount-in { font-size: 15px; font-weight: 800; color: var(--in); white-space: nowrap; }
+      .amount-out { font-size: 15px; font-weight: 800; color: var(--out); white-space: nowrap; }
+
+      /* 부모 메인 화면 인라인 수정 비교 박스 */
+      .inline-diff-box {
+        margin-top: 6px;
+        padding: 6px 8px;
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: 8px;
+        font-size: 11.5px;
+        color: #78350f;
+        line-height: 1.45;
       }
-      .empty-msg {
-        text-align: center;
-        color: #9ca3af;
-        font-size: 14px;
-        padding: 18px 0;
+      .inline-diff-box strong { color: #b45309; }
+
+      /* 달력 탭 (첨부 이미지 스타일) */
+      .month-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
       }
-      .error-text {
-        color: #dc2626;
-        font-size: 13px;
-        text-align: center;
-        margin-top: 8px;
-        min-height: 18px;
-      }
-      /* 모달 (배경 클릭 닫힘 없음 — 버튼으로만 닫힘) */
-      .modal-backdrop {
-        position: fixed;
-        inset: 0;
-        background: rgba(15, 23, 42, 0.5);
+      .month-arrow {
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border-radius: 50%;
+        background: #f5f1e8;
+        color: #374151;
+        font-size: 16px;
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 16px;
+      }
+      .month-center { text-align: center; }
+      .month-title { font-size: 17px; font-weight: 800; color: #111827; }
+      .month-sub { font-size: 12px; font-weight: 700; margin-top: 2px; }
+
+      .cal-weekdays {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        text-align: center;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #6b7280;
+        margin-bottom: 6px;
+      }
+      .cal-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 3px;
+      }
+      .cal-cell {
+        min-height: 54px;
+        border-radius: 10px;
+        padding: 4px 2px;
+        text-align: center;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 2px;
+        border: 1px solid transparent;
+      }
+      .cal-cell.other { opacity: 0.25; pointer-events: none; }
+      .cal-cell.selected {
+        background: #fef3c7;
+        border-color: #f59e0b;
+      }
+      .cal-cell.today .cal-day {
+        background: #f59e0b;
+        color: #fff;
+        border-radius: 999px;
+        width: 22px;
+        height: 22px;
+        line-height: 22px;
+      }
+      .cal-day { font-size: 12.5px; font-weight: 700; color: #1f2937; }
+      .cal-amt-out { font-size: 10px; font-weight: 700; color: var(--out); line-height: 1.1; }
+      .cal-amt-in { font-size: 10px; font-weight: 700; color: var(--in); line-height: 1.1; }
+      .cal-stamp { font-size: 14px; line-height: 1.1; }
+
+      .nospend-btn {
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fcd34d;
+        margin-top: 10px;
+        font-size: 13.5px;
+      }
+      .nospend-btn.stamped {
+        background: #fde68a;
+        color: #78350f;
+      }
+
+      /* 통계 탭 (첨부 이미지 2 스타일) */
+      .stat-top3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        background: #fff9eb;
+        border: 1px solid #f5e6c8;
+        border-radius: 13px;
+        padding: 12px 8px;
+        margin-bottom: 12px;
+        text-align: center;
+      }
+      .stat-top3 .k { font-size: 11.5px; font-weight: 700; color: #6b7280; margin-bottom: 3px; }
+      .stat-top3 .v { font-size: 15.5px; font-weight: 800; }
+
+      .bar-chart {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        height: 150px;
+        gap: 8px;
+        padding: 22px 4px 4px;
+      }
+      .bar-col {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        height: 100%;
+        justify-content: flex-end;
+      }
+      .bar-val {
+        font-size: 10.5px;
+        font-weight: 700;
+        color: #4b5563;
+        margin-bottom: 4px;
+        white-space: nowrap;
+      }
+      .bar-fill {
+        width: 100%;
+        max-width: 32px;
+        border-radius: 8px 8px 4px 4px;
+        background: #fde08d;
+        min-height: 4px;
+        transition: height 0.25s ease;
+      }
+      .bar-fill.current { background: #f59e0b; }
+      .bar-lbl {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #6b7280;
+        margin-top: 6px;
+      }
+      .bar-lbl.current { color: #111827; }
+
+      .cat-row { margin-bottom: 11px; }
+      .cat-row-top {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      .cat-pct { color: #6b7280; font-weight: 600; margin-right: 6px; }
+      .cat-track {
+        width: 100%;
+        height: 8px;
+        background: #f3efe6;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .cat-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        border-radius: 999px;
+      }
+
+      .empty-msg {
+        text-align: center;
+        color: #9ca3af;
+        font-size: 13.5px;
+        padding: 18px 0;
+      }
+      .error-text {
+        color: var(--out);
+        font-size: 12.5px;
+        text-align: center;
+        margin-top: 8px;
+        min-height: 16px;
+      }
+
+      /* 모달 (배경 클릭 닫힘 없음) */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.52);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
         z-index: 1000;
       }
       .modal-card {
         width: 100%;
-        max-width: 380px;
+        max-width: 400px;
         background: #fff;
         border-radius: 16px;
-        padding: 18px;
+        padding: 16px;
         box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22);
+        max-height: 90vh;
+        overflow-y: auto;
       }
       .modal-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 14px;
+        margin-bottom: 12px;
       }
-      .modal-title {
-        margin: 0;
-        font-size: 17px;
-        font-weight: 800;
-      }
+      .modal-title { margin: 0; font-size: 16.5px; font-weight: 800; }
       .modal-close-x {
         width: auto;
         padding: 4px 9px;
-        font-size: 16px;
-        line-height: 1;
-        background: #f1f5f9;
-        color: #475569;
+        font-size: 15px;
+        background: #f3f4f6;
+        color: #374151;
         border-radius: 8px;
       }
       .modal-actions {
         display: flex;
         gap: 8px;
-        margin-top: 14px;
+        margin-top: 12px;
       }
-      .btn-cancel {
-        background-color: #e5e7eb;
-        color: #374151;
+      .btn-cancel { background: #e5e7eb; color: #374151; }
+      .btn-danger { background: #ef4444; color: #fff; }
+      .btn-danger.confirming { background: #b91c1c; }
+
+      /* 사진 크게 보기 모달 */
+      .photo-viewer-img {
+        width: 100%;
+        max-height: 70vh;
+        object-fit: contain;
+        border-radius: 10px;
+        background: #f8fafc;
       }
-      /* 커스텀 토스트 알림 (브라우저 alert URL 노출 완전 제거) */
+
+      /* 토스트 알림 */
       .toast-box {
         position: fixed;
         left: 50%;
-        bottom: 24px;
+        bottom: 22px;
         transform: translateX(-50%) translateY(16px);
         background: #1e293b;
         color: #fff;
-        padding: 11px 18px;
+        padding: 10px 18px;
         border-radius: 999px;
-        font-size: 14px;
-        font-weight: 600;
+        font-size: 13.5px;
+        font-weight: 700;
         box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
         z-index: 2000;
         opacity: 0;
@@ -419,16 +658,9 @@
         max-width: 90vw;
         text-align: center;
       }
-      .toast-box.show {
-        opacity: 1;
-        transform: translateX(-50%) translateY(0);
-      }
-      .toast-box.success {
-        background: #15803d;
-      }
-      .toast-box.error {
-        background: #b91c1c;
-      }
+      .toast-box.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      .toast-box.success { background: #15803d; }
+      .toast-box.error { background: #b91c1c; }
     </style>
   </head>
   <body>
@@ -459,7 +691,7 @@
         <div id="loginError" class="error-text"></div>
       </div>
 
-      <!-- 메인 화면 (로그인 후) -->
+      <!-- 메인 화면 -->
       <div id="appView" class="hidden">
         <div class="top-bar">
           <h2>
@@ -467,116 +699,211 @@
             <span id="roleBadge" class="badge"></span>
           </h2>
           <div class="top-actions">
-            <button type="button" id="historyBtn" class="sub-btn hidden" onclick="openHistoryModal()">이력</button>
-            <button type="button" class="sub-btn" onclick="openPwModal()">비번변경</button>
-            <button type="button" class="logout-btn" onclick="doLogout()">로그아웃</button>
+            <button type="button" id="historyBtn" class="pill-btn amber hidden" onclick="openHistoryModal()">이력</button>
+            <button type="button" class="pill-btn blue" onclick="openPwModal()">비번</button>
+            <button type="button" class="pill-btn" onclick="doLogout()">로그아웃</button>
           </div>
         </div>
 
-        <!-- 잔액 요약 -->
-        <div class="card">
-          <div class="balance-grid" id="balanceGrid"></div>
+        <!-- 3탭 네비게이션 -->
+        <div class="nav-tabs">
+          <button type="button" id="tabBtnRecord" class="nav-tab active" onclick="switchTab('record')">✏️ 기록</button>
+          <button type="button" id="tabBtnCalendar" class="nav-tab" onclick="switchTab('calendar')">📅 달력</button>
+          <button type="button" id="tabBtnStats" class="nav-tab" onclick="switchTab('stats')">📊 통계</button>
         </div>
 
-        <!-- 입력 폼 -->
-        <div class="card">
-          <form id="allowanceForm" onsubmit="return false;">
-            <div id="dateChildGrid" class="grid-2">
+        <!-- ========== 탭 1: 기록 ========== -->
+        <div id="tabRecord">
+          <!-- 잔액 + 입출금 총합 -->
+          <div class="card">
+            <div class="balance-grid" id="balanceGrid"></div>
+          </div>
+
+          <!-- 입력 폼 -->
+          <div class="card">
+            <form id="allowanceForm" onsubmit="return false;">
+              <div id="dateChildGrid" class="grid-2">
+                <div class="input-group">
+                  <label for="date">날짜</label>
+                  <input type="date" id="date" required />
+                </div>
+                <div class="input-group hidden" id="targetChildGroup">
+                  <label for="targetChild">대상 자녀</label>
+                  <select id="targetChild">
+                    <option value="은서">은서</option>
+                    <option value="준서">준서</option>
+                  </select>
+                </div>
+              </div>
+
               <div class="input-group">
-                <label for="date">날짜</label>
-                <input type="date" id="date" required />
+                <label>구분</label>
+                <div class="seg-group">
+                  <button type="button" id="segOutBtn" class="seg-btn active-out" onclick="setType('지출')">지출 (쓴 돈)</button>
+                  <button type="button" id="segInBtn" class="seg-btn" onclick="setType('수입')">수입 (용돈)</button>
+                </div>
+                <input type="hidden" id="type" value="지출" />
               </div>
 
-              <!-- 부모 전용: 대상 자녀 선택 -->
-              <div class="input-group hidden" id="targetChildGroup">
-                <label for="targetChild">대상 자녀</label>
-                <select id="targetChild">
-                  <option value="은서">은서</option>
-                  <option value="준서">준서</option>
-                </select>
+              <div class="input-group">
+                <div class="chip-header">
+                  <label for="item">항목 (자주 쓰는 항목 선택 또는 입력)</label>
+                  <button type="button" id="chipEditBtn" class="chip-manage-link" onclick="toggleChipEdit()">항목 편집</button>
+                </div>
+                <div id="quickItemChips" class="chip-wrap"></div>
+                <input type="text" id="item" placeholder="직접 입력하거나 위 항목을 누르세요" oninput="syncChipHighlight()" required />
               </div>
+
+              <div class="input-group">
+                <label for="amount">금액 (원)</label>
+                <input type="number" id="amount" min="1" inputmode="numeric" placeholder="예: 3000" required />
+                <div class="quick-amt-wrap">
+                  <button type="button" class="quick-amt-btn" onclick="addAmount(1000)">+1천</button>
+                  <button type="button" class="quick-amt-btn" onclick="addAmount(5000)">+5천</button>
+                  <button type="button" class="quick-amt-btn" onclick="addAmount(10000)">+1만</button>
+                  <button type="button" class="quick-amt-btn reset" onclick="resetAmount()">지우기</button>
+                </div>
+              </div>
+
+              <!-- 사진/영수증 첨부 -->
+              <div class="photo-row">
+                <input type="file" id="addPhotoInput" accept="image/*" class="hidden" onchange="onPickAddPhoto(this)" />
+                <button type="button" class="photo-pick-btn" onclick="document.getElementById('addPhotoInput').click()">📷 사진·영수증 첨부</button>
+                <div id="addPhotoPreviewWrap" class="photo-preview-wrap hidden">
+                  <img id="addPhotoThumb" class="photo-thumb" onclick="openPhotoViewer(this.src)" />
+                  <button type="button" class="photo-del-btn" onclick="clearAddPhoto()">제거</button>
+                </div>
+              </div>
+
+              <button type="button" id="submitBtn" onclick="submitData()">기록하기</button>
+            </form>
+          </div>
+
+          <!-- 최근 내역 -->
+          <div class="card">
+            <div class="list-header">
+              <div>
+                <h3 id="listTitle">최근 내역</h3>
+                <div id="listSummary" class="list-summary"></div>
+              </div>
+              <select id="filterChild" class="hidden" onchange="renderList()">
+                <option value="전체">전체 보기</option>
+                <option value="은서">은서만</option>
+                <option value="준서">준서만</option>
+              </select>
             </div>
-
-            <div class="input-group">
-              <label>구분</label>
-              <div class="seg-group">
-                <button type="button" id="segOutBtn" class="seg-btn active-out" onclick="setType('지출')">지출 (쓴 돈)</button>
-                <button type="button" id="segInBtn" class="seg-btn" onclick="setType('수입')">수입 (용돈)</button>
-              </div>
-              <input type="hidden" id="type" value="지출" />
-            </div>
-
-            <div class="input-group">
-              <div class="chip-header">
-                <label for="item">항목 (자주 쓰는 항목 선택 또는 입력)</label>
-                <button type="button" id="chipEditBtn" class="chip-manage-link" onclick="toggleChipEdit()">항목 편집</button>
-              </div>
-              <div id="quickItemChips" class="chip-wrap"></div>
-              <input type="text" id="item" placeholder="직접 입력하거나 위 항목을 누르세요" oninput="syncChipHighlight()" required />
-            </div>
-
-            <div class="input-group">
-              <label for="amount">금액 (원)</label>
-              <input type="number" id="amount" min="1" inputmode="numeric" placeholder="예: 3000" required />
-              <div class="quick-amt-wrap">
-                <button type="button" class="quick-amt-btn" onclick="addAmount(1000)">+1천</button>
-                <button type="button" class="quick-amt-btn" onclick="addAmount(5000)">+5천</button>
-                <button type="button" class="quick-amt-btn" onclick="addAmount(10000)">+1만</button>
-                <button type="button" class="quick-amt-btn reset" onclick="resetAmount()">지우기</button>
-              </div>
-            </div>
-
-            <button type="button" id="submitBtn" onclick="submitData()">기록하기</button>
-          </form>
+            <div id="recordList"></div>
+          </div>
         </div>
 
-        <!-- 최근 내역 -->
-        <div class="card">
-          <div class="list-header">
-            <div class="list-header-left">
-              <h3 id="listTitle">최근 내역</h3>
-              <div id="listSummary" class="list-summary"></div>
+        <!-- ========== 탭 2: 달력 ========== -->
+        <div id="tabCalendar" class="hidden">
+          <div class="card">
+            <div class="list-header" id="calAdminBar" style="margin-bottom:8px;">
+              <span style="font-size:12.5px;font-weight:700;color:#6b7280;">달력 보기 대상</span>
+              <select id="calChildFilter" onchange="renderCalendar()">
+                <option value="은서">은서</option>
+                <option value="준서">준서</option>
+                <option value="전체">전체 합산</option>
+              </select>
             </div>
-            <select id="filterChild" class="hidden" onchange="renderList()">
-              <option value="전체">전체 보기</option>
-              <option value="은서">은서만</option>
-              <option value="준서">준서만</option>
-            </select>
+            <div class="month-bar">
+              <button type="button" class="month-arrow" onclick="shiftMonth(-1)">‹</button>
+              <div class="month-center">
+                <div class="month-title" id="calMonthTitle">2026년 12월</div>
+                <div class="month-sub" id="calMonthSub"></div>
+              </div>
+              <button type="button" class="month-arrow" onclick="shiftMonth(1)">›</button>
+            </div>
+            <div class="cal-weekdays">
+              <div style="color:#dc2626;">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div style="color:#2563eb;">토</div>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
           </div>
-          <div id="recordList"></div>
+
+          <div class="card">
+            <div style="font-size:14.5px;font-weight:800;margin-bottom:8px;" id="calDayTitle">선택한 날짜</div>
+            <div id="calDayRecords"></div>
+            <button type="button" id="calNoSpendBtn" class="nospend-btn hidden" onclick="onToggleNoSpend()">🏅 무지출 도장 찍기</button>
+          </div>
+        </div>
+
+        <!-- ========== 탭 3: 통계 ========== -->
+        <div id="tabStats" class="hidden">
+          <div class="card">
+            <div class="list-header" id="statAdminBar" style="margin-bottom:8px;">
+              <span style="font-size:12.5px;font-weight:700;color:#6b7280;">통계 대상</span>
+              <select id="statChildFilter" onchange="renderStats()">
+                <option value="전체">전체 자녀</option>
+                <option value="은서">은서</option>
+                <option value="준서">준서</option>
+              </select>
+            </div>
+            <div class="month-bar">
+              <button type="button" class="month-arrow" onclick="shiftMonth(-1)">‹</button>
+              <div class="month-center">
+                <div class="month-title" id="statMonthTitle">2026년 12월</div>
+              </div>
+              <button type="button" class="month-arrow" onclick="shiftMonth(1)">›</button>
+            </div>
+
+            <div class="stat-top3">
+              <div>
+                <div class="k">수입</div>
+                <div class="v txt-in" id="statInVal">0원</div>
+              </div>
+              <div>
+                <div class="k">지출</div>
+                <div class="v txt-out" id="statOutVal">0원</div>
+              </div>
+              <div>
+                <div class="k">남은 용돈</div>
+                <div class="v" id="statBalVal">0원</div>
+              </div>
+            </div>
+
+            <div style="font-size:14.5px;font-weight:800;margin-bottom:6px;">최근 6개월 쓴 돈</div>
+            <div class="bar-chart" id="statBarChart"></div>
+          </div>
+
+          <div class="card">
+            <div style="font-size:14.5px;font-weight:800;margin-bottom:10px;">어디에 썼나</div>
+            <div id="statCategoryList"></div>
+          </div>
         </div>
       </div>
 
-      <!-- 부모 전용 수정·삭제·입출금 감사 이력 모달 (배경 클릭 닫힘 방지) -->
+      <!-- 부모 전용 전체 변동·감사 이력 모달 -->
       <div id="historyModal" class="modal-backdrop hidden">
-        <div class="modal-card" style="max-width: 440px; max-height: 86vh; display: flex; flex-direction: column;">
+        <div class="modal-card" style="max-width:440px;max-height:86vh;display:flex;flex-direction:column;">
           <div class="modal-header">
             <h3 class="modal-title">전체 변동 · 감사 이력</h3>
             <button type="button" class="modal-close-x" onclick="closeHistoryModal()">✕</button>
           </div>
-          <div id="historyChildStats" style="margin-bottom: 10px;"></div>
-          <div class="grid-2" style="margin-bottom: 10px;">
-            <select id="historyFilterChild" onchange="renderHistoryList()" style="padding: 7px 10px; font-size: 13px;">
+          <div id="historyChildStats" style="margin-bottom:10px;"></div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <select id="historyFilterChild" onchange="renderHistoryList()" style="padding:7px 10px;font-size:13px;">
               <option value="전체">전체 자녀</option>
               <option value="은서">은서만</option>
               <option value="준서">준서만</option>
             </select>
-            <select id="historyFilterAction" onchange="renderHistoryList()" style="padding: 7px 10px; font-size: 13px;">
+            <select id="historyFilterAction" onchange="renderHistoryList()" style="padding:7px 10px;font-size:13px;">
               <option value="전체">전체 과정 (등록 포함)</option>
               <option value="변경만">수정 · 삭제만 보기</option>
             </select>
           </div>
-          <div id="historyList" style="overflow-y: auto; flex: 1; padding-right: 2px;"></div>
+          <div id="historyList" style="overflow-y:auto;flex:1;padding-right:2px;"></div>
         </div>
       </div>
 
-      <!-- 내역 수정 / 삭제 모달 (배경 클릭 닫힘 방지) -->
+      <!-- 내역 수정 / 삭제 모달 -->
       <div id="editModal" class="modal-backdrop hidden">
         <div class="modal-card">
           <div class="modal-header">
             <h3 class="modal-title">내역 수정 / 삭제</h3>
             <button type="button" class="modal-close-x" onclick="closeEditModal()">✕</button>
           </div>
+          <div id="editHistoryInlineBox" class="inline-diff-box hidden" style="margin-bottom:10px;"></div>
           <div class="input-group">
             <label for="editDate">날짜</label>
             <input type="date" id="editDate" required />
@@ -603,6 +930,20 @@
             <label for="editAmount">금액 (원)</label>
             <input type="number" id="editAmount" min="1" inputmode="numeric" required />
           </div>
+          <!-- 수정 모달 사진 영역 -->
+          <div class="input-group">
+            <label>첨부 사진·영수증</label>
+            <div class="photo-row" style="margin-bottom:0;">
+              <input type="file" id="editPhotoInput" accept="image/*" class="hidden" onchange="onPickEditPhoto(this)" />
+              <button type="button" class="photo-pick-btn" onclick="document.getElementById('editPhotoInput').click()">📷 사진 변경/추가</button>
+              <div id="editPhotoStatus" style="font-size:12px;color:#6b7280;"></div>
+            </div>
+            <div id="editPhotoPreviewWrap" class="photo-preview-wrap hidden" style="margin-top:8px;">
+              <img id="editPhotoThumb" class="photo-thumb" style="width:72px;height:72px;" onclick="openPhotoViewer(this.src)" />
+              <button type="button" class="photo-del-btn" onclick="markRemoveEditPhoto()">사진 삭제</button>
+            </div>
+          </div>
+
           <div id="editError" class="error-text"></div>
           <div class="modal-actions">
             <button type="button" id="editDeleteBtn" class="btn-danger" onclick="handleDeleteClick()">삭제</button>
@@ -611,7 +952,7 @@
         </div>
       </div>
 
-      <!-- 비밀번호 변경 모달 (배경 클릭 닫힘 방지: 취소/X 버튼으로만 닫힘) -->
+      <!-- 비밀번호 변경 모달 -->
       <div id="pwModal" class="modal-backdrop hidden">
         <div class="modal-card">
           <div class="modal-header">
@@ -642,7 +983,7 @@
         </div>
       </div>
 
-      <!-- 자주 쓰는 항목 추가 모달 (배경 클릭 닫힘 방지) -->
+      <!-- 자주 쓰는 항목 추가 모달 -->
       <div id="itemModal" class="modal-backdrop hidden">
         <div class="modal-card">
           <div class="modal-header">
@@ -667,24 +1008,50 @@
           </div>
         </div>
       </div>
+
+      <!-- 사진 확대 보기 모달 -->
+      <div id="photoViewerModal" class="modal-backdrop hidden">
+        <div class="modal-card" style="max-width:440px;">
+          <div class="modal-header">
+            <h3 class="modal-title">첨부 사진</h3>
+            <button type="button" class="modal-close-x" onclick="closePhotoViewer()">✕</button>
+          </div>
+          <img id="photoViewerImg" class="photo-viewer-img" />
+        </div>
+      </div>
     </div>
 
-    <!-- 커스텀 토스트 알림 -->
+    <!-- 커스텀 토스트 -->
     <div id="toastBox" class="toast-box"></div>
 
     <script>
-      var currentUser = null; // { name, pw, role }
+      var currentUser = null;
       var allRecords = [];
+      var balancesMap = {};
+      var totalsMap = {};
       var quickItems = {
         '지출': ['간식', '편의점', '문구류', '장난감', '친구선물', '교통비'],
         '수입': ['용돈', '심부름', '칭찬보너스', '용돈지급']
       };
-      var isChipEditMode = false;
-      var toastTimer = null;
-      var STORAGE_KEY = 'allowance_login_v1';
-      var GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzo8jB3xR9tDnb5OCwO88PqgqUyHPliAXj-qpn7MnIdAZJhKtC8M-b6FoiGri2Gwvk3/exec';
+      var noSpendMap = {};
       var historyLogs = [];
       var childStatsMap = {};
+      var editHistoryByRecordKey = {};
+      var photoCache = {};
+
+      var activeTab = 'record';
+      var isChipEditMode = false;
+      var toastTimer = null;
+      var viewYear = new Date().getFullYear();
+      var viewMonth = new Date().getMonth() + 1;
+      var selectedCalDate = '';
+
+      var pendingAddPhotoData = '';
+      var pendingEditPhotoData = '';
+      var pendingRemoveEditPhoto = false;
+
+      var STORAGE_KEY = 'allowance_login_v1';
+      var GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzo8jB3xR9tDnb5OCwO88PqgqUyHPliAXj-qpn7MnIdAZJhKtC8M-b6FoiGri2Gwvk3/exec';
 
       function callApi(action, dataObj, onSuccess, onFailure) {
         if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -715,28 +1082,126 @@
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
           box.className = 'toast-box';
-        }, 2500);
+        }, 2300);
       }
 
       function getTodayString() {
         var now = new Date();
-        var y = now.getFullYear();
-        var m = String(now.getMonth() + 1).padStart(2, '0');
-        var d = String(now.getDate()).padStart(2, '0');
-        return y + '-' + m + '-' + d;
+        return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
       }
 
       function escapeHtml(str) {
         return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function fmtCompact(num) {
+        var n = Math.abs(Number(num) || 0);
+        if (n >= 10000) {
+          var v = Math.round((n / 10000) * 10) / 10;
+          return (v % 1 === 0 ? v.toFixed(0) : v.toFixed(1)) + '만';
+        }
+        return n.toLocaleString();
+      }
+
+      function compressImageFile(file, callback) {
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            var maxW = 640;
+            var w = img.width;
+            var h = img.height;
+            if (w > maxW) {
+              h = Math.round((h * maxW) / w);
+              w = maxW;
+            }
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            var dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+            if (dataUrl.length > 130000) {
+              dataUrl = canvas.toDataURL('image/jpeg', 0.42);
+            }
+            callback(dataUrl);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function onPickAddPhoto(input) {
+        if (!input.files || !input.files[0]) return;
+        compressImageFile(input.files[0], function (dataUrl) {
+          pendingAddPhotoData = dataUrl;
+          document.getElementById('addPhotoThumb').src = dataUrl;
+          document.getElementById('addPhotoPreviewWrap').classList.remove('hidden');
+        });
+        input.value = '';
+      }
+
+      function clearAddPhoto() {
+        pendingAddPhotoData = '';
+        document.getElementById('addPhotoThumb').src = '';
+        document.getElementById('addPhotoPreviewWrap').classList.add('hidden');
+      }
+
+      function onPickEditPhoto(input) {
+        if (!input.files || !input.files[0]) return;
+        compressImageFile(input.files[0], function (dataUrl) {
+          pendingEditPhotoData = dataUrl;
+          pendingRemoveEditPhoto = false;
+          document.getElementById('editPhotoThumb').src = dataUrl;
+          document.getElementById('editPhotoPreviewWrap').classList.remove('hidden');
+          document.getElementById('editPhotoStatus').textContent = '새 사진 준비됨';
+        });
+        input.value = '';
+      }
+
+      function markRemoveEditPhoto() {
+        pendingEditPhotoData = '';
+        pendingRemoveEditPhoto = true;
+        document.getElementById('editPhotoThumb').src = '';
+        document.getElementById('editPhotoPreviewWrap').classList.add('hidden');
+        document.getElementById('editPhotoStatus').textContent = '사진 삭제 예정';
+      }
+
+      function openPhotoViewer(src) {
+        if (!src) return;
+        document.getElementById('photoViewerImg').src = src;
+        document.getElementById('photoViewerModal').classList.remove('hidden');
+      }
+
+      function closePhotoViewer() {
+        document.getElementById('photoViewerModal').classList.add('hidden');
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        document.getElementById('tabRecord').classList.toggle('hidden', tab !== 'record');
+        document.getElementById('tabCalendar').classList.toggle('hidden', tab !== 'calendar');
+        document.getElementById('tabStats').classList.toggle('hidden', tab !== 'stats');
+
+        document.getElementById('tabBtnRecord').classList.toggle('active', tab === 'record');
+        document.getElementById('tabBtnCalendar').classList.toggle('active', tab === 'calendar');
+        document.getElementById('tabBtnStats').classList.toggle('active', tab === 'stats');
+
+        if (tab === 'calendar') renderCalendar();
+        if (tab === 'stats') renderStats();
+      }
+
+      function shiftMonth(delta) {
+        viewMonth += delta;
+        if (viewMonth > 12) { viewMonth = 1; viewYear++; }
+        if (viewMonth < 1) { viewMonth = 12; viewYear--; }
+        if (activeTab === 'calendar') renderCalendar();
+        if (activeTab === 'stats') renderStats();
       }
 
       function setType(val) {
-        var typeInput = document.getElementById('type');
-        typeInput.value = val;
+        document.getElementById('type').value = val;
         var outBtn = document.getElementById('segOutBtn');
         var inBtn = document.getElementById('segInBtn');
         if (val === '수입') {
@@ -783,19 +1248,13 @@
         var cur = document.getElementById('item').value.trim();
         var btns = document.querySelectorAll('#quickItemChips .chip-btn[data-label]');
         for (var i = 0; i < btns.length; i++) {
-          var l = btns[i].getAttribute('data-label');
-          if (l === cur) {
-            btns[i].classList.add('selected');
-          } else {
-            btns[i].classList.remove('selected');
-          }
+          btns[i].classList.toggle('selected', btns[i].getAttribute('data-label') === cur);
         }
       }
 
       function toggleChipEdit() {
         isChipEditMode = !isChipEditMode;
-        var btn = document.getElementById('chipEditBtn');
-        btn.textContent = isChipEditMode ? '편집 완료' : '항목 편집';
+        document.getElementById('chipEditBtn').textContent = isChipEditMode ? '편집 완료' : '항목 편집';
         renderQuickItemChips();
       }
 
@@ -804,9 +1263,7 @@
         document.getElementById('newItemLabel').value = '';
         document.getElementById('itemModalError').textContent = '';
         document.getElementById('itemModal').classList.remove('hidden');
-        setTimeout(function () {
-          document.getElementById('newItemLabel').focus();
-        }, 50);
+        setTimeout(function () { document.getElementById('newItemLabel').focus(); }, 50);
       }
 
       function closeItemModal() {
@@ -819,72 +1276,51 @@
         var label = document.getElementById('newItemLabel').value.trim();
         var errEl = document.getElementById('itemModalError');
         errEl.textContent = '';
+        if (!label) { errEl.textContent = '항목 이름을 입력해 주세요.'; return; }
 
-        if (!label) {
-          errEl.textContent = '추가할 항목 이름을 입력해 주세요.';
-          return;
-        }
-
-        var btn = document.getElementById('itemSaveBtn');
-        btn.disabled = true;
-        btn.textContent = '저장 중...';
+        // 낙관적 즉시 반영
+        if (!quickItems[t]) quickItems[t] = [];
+        if (quickItems[t].indexOf(label) === -1) quickItems[t].push(label);
+        setType(t);
+        document.getElementById('item').value = label;
+        syncChipHighlight();
+        closeItemModal();
+        showToast('항목이 추가되었습니다.', 'success');
 
         callApi('saveQuickItems', {
-          payload: {
-            loginName: currentUser.name,
-            loginPw: currentUser.pw,
-            type: t,
-            action: 'add',
-            label: label
-          }
+          payload: { loginName: currentUser.name, loginPw: currentUser.pw, type: t, action: 'add', label: label }
         }, function (res) {
-          btn.disabled = false;
-          btn.textContent = '추가하기';
-          if (!res || !res.ok) {
-            errEl.textContent = (res && res.message) ? res.message : '항목 추가에 실패했습니다.';
-            return;
+          if (res && res.ok && res.quickItems) {
+            quickItems = res.quickItems;
+            renderQuickItemChips();
           }
-          if (res.quickItems) quickItems = res.quickItems;
-          setType(t);
-          document.getElementById('item').value = label;
-          syncChipHighlight();
-          closeItemModal();
-          showToast('자주 쓰는 항목이 추가되었습니다.', 'success');
-        }, function (err) {
-          btn.disabled = false;
-          btn.textContent = '추가하기';
-          errEl.textContent = '오류가 발생했습니다: ' + (err && err.message ? err.message : String(err));
+        }, function () {
+          showToast('항목 서버 동기화 실패', 'error');
         });
       }
 
       function removeQuickItem(label) {
         if (!currentUser || !label) return;
         var t = document.getElementById('type').value || '지출';
+        quickItems[t] = (quickItems[t] || []).filter(function (x) { return x !== label; });
+        renderQuickItemChips();
+        showToast('항목이 삭제되었습니다.', 'success');
+
         callApi('saveQuickItems', {
-          payload: {
-            loginName: currentUser.name,
-            loginPw: currentUser.pw,
-            type: t,
-            action: 'remove',
-            label: label
-          }
+          payload: { loginName: currentUser.name, loginPw: currentUser.pw, type: t, action: 'remove', label: label }
         }, function (res) {
-          if (!res || !res.ok) {
-            showToast((res && res.message) ? res.message : '삭제에 실패했습니다.', 'error');
-            return;
+          if (res && res.ok && res.quickItems) {
+            quickItems = res.quickItems;
+            renderQuickItemChips();
           }
-          if (res.quickItems) quickItems = res.quickItems;
-          renderQuickItemChips();
-          showToast('항목이 삭제되었습니다.', 'success');
         }, function () {
-          showToast('항목 삭제 중 오류가 발생했습니다.', 'error');
+          showToast('항목 삭제 동기화 실패', 'error');
         });
       }
 
       function addAmount(delta) {
         var el = document.getElementById('amount');
-        var cur = Number(el.value) || 0;
-        el.value = cur + delta;
+        el.value = (Number(el.value) || 0) + delta;
       }
 
       function resetAmount() {
@@ -897,10 +1333,7 @@
         var errEl = document.getElementById('loginError');
         errEl.textContent = '';
 
-        if (!pw) {
-          errEl.textContent = '비밀번호를 입력해 주세요.';
-          return;
-        }
+        if (!pw) { errEl.textContent = '비밀번호를 입력해 주세요.'; return; }
 
         var btn = document.getElementById('loginBtn');
         btn.disabled = true;
@@ -909,23 +1342,13 @@
         callApi('loginAndGetData', { name: name, pw: pw }, function (res) {
           btn.disabled = false;
           btn.textContent = '로그인';
-
           if (!res || !res.ok) {
             errEl.textContent = (res && res.message) ? res.message : '로그인에 실패했습니다.';
             localStorage.removeItem(STORAGE_KEY);
             return;
           }
-
-          currentUser = {
-            name: res.user.name,
-            pw: pw,
-            role: res.user.role
-          };
-
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({ name: name, pw: pw }));
-          } catch (e) {}
-
+          currentUser = { name: res.user.name, pw: pw, role: res.user.role };
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ name: name, pw: pw })); } catch (e) {}
           document.getElementById('loginPw').value = '';
           showApp(res);
         }, function (err) {
@@ -938,6 +1361,7 @@
       function doLogout() {
         currentUser = null;
         allRecords = [];
+        historyLogs = [];
         isChipEditMode = false;
         localStorage.removeItem(STORAGE_KEY);
         document.getElementById('appView').classList.add('hidden');
@@ -953,33 +1377,76 @@
         document.getElementById('welcomeTitle').textContent = currentUser.name + ' 용돈기입장';
         document.getElementById('roleBadge').textContent = isAdmin ? '부모' : '내 지갑';
 
-        var dateChildGrid = document.getElementById('dateChildGrid');
-        var targetGroup = document.getElementById('targetChildGroup');
-        var filterChild = document.getElementById('filterChild');
-        var submitBtn = document.getElementById('submitBtn');
-
-        var historyBtn = document.getElementById('historyBtn');
+        document.getElementById('dateChildGrid').className = isAdmin ? 'grid-2' : '';
+        document.getElementById('targetChildGroup').classList.toggle('hidden', !isAdmin);
+        document.getElementById('filterChild').classList.toggle('hidden', !isAdmin);
+        document.getElementById('historyBtn').classList.toggle('hidden', !isAdmin);
+        document.getElementById('calAdminBar').classList.toggle('hidden', !isAdmin);
+        document.getElementById('statAdminBar').classList.toggle('hidden', !isAdmin);
 
         if (isAdmin) {
-          dateChildGrid.className = 'grid-2';
-          targetGroup.classList.remove('hidden');
-          filterChild.classList.remove('hidden');
-          historyBtn.classList.remove('hidden');
           setType('수입');
-          submitBtn.textContent = '용돈 지급 / 내역 기록';
+          document.getElementById('submitBtn').textContent = '용돈 지급 / 내역 기록';
           document.getElementById('listTitle').textContent = '자녀 최근 내역';
         } else {
-          dateChildGrid.className = '';
-          targetGroup.classList.add('hidden');
-          filterChild.classList.add('hidden');
-          historyBtn.classList.add('hidden');
           setType('지출');
-          submitBtn.textContent = '기록하기';
+          document.getElementById('submitBtn').textContent = '기록하기';
           document.getElementById('listTitle').textContent = '내 최근 내역';
         }
 
-        document.getElementById('date').value = getTodayString();
+        var today = getTodayString();
+        document.getElementById('date').value = today;
+        selectedCalDate = today;
+        viewYear = Number(today.slice(0, 4));
+        viewMonth = Number(today.slice(5, 7));
+
         renderDashboard(res);
+      }
+
+      function rebuildLocalStatsAndRender() {
+        var isAdmin = currentUser && currentUser.role === '관리자';
+        var names = Object.keys(balancesMap || {});
+        if (names.length === 0) names = isAdmin ? ['은서', '준서'] : [currentUser.name];
+
+        var newBal = {};
+        var newTot = {};
+        names.forEach(function (n) {
+          newBal[n] = 0;
+          newTot[n] = { income: 0, expense: 0, balance: 0 };
+        });
+
+        allRecords.forEach(function (r) {
+          var c = r.child;
+          if (!newTot[c]) { newBal[c] = 0; newTot[c] = { income: 0, expense: 0, balance: 0 }; }
+          var a = Number(r.amount) || 0;
+          if (r.type === '수입') {
+            newBal[c] += a;
+            newTot[c].income += a;
+          } else {
+            newBal[c] -= a;
+            newTot[c].expense += a;
+          }
+          newTot[c].balance = newBal[c];
+        });
+
+        balancesMap = newBal;
+        totalsMap = newTot;
+        renderBalanceCards();
+        renderList();
+        if (activeTab === 'calendar') renderCalendar();
+        if (activeTab === 'stats') renderStats();
+      }
+
+      function buildEditHistoryIndex() {
+        editHistoryByRecordKey = {};
+        (historyLogs || []).forEach(function (h) {
+          if (h.action === '수정' && h.recordKey) {
+            if (!editHistoryByRecordKey[h.recordKey]) {
+              editHistoryByRecordKey[h.recordKey] = [];
+            }
+            editHistoryByRecordKey[h.recordKey].push(h);
+          }
+        });
       }
 
       function renderDashboard(res) {
@@ -988,23 +1455,79 @@
           renderQuickItemChips();
         }
         allRecords = res.recent || [];
+        balancesMap = res.balances || {};
+        totalsMap = res.totals || {};
+        noSpendMap = res.noSpend || {};
         historyLogs = Array.isArray(res.history) ? res.history : [];
         childStatsMap = res.childStats || {};
+        buildEditHistoryIndex();
 
-        var balances = res.balances || {};
-        var names = Object.keys(balances);
+        renderBalanceCards();
+        renderList();
+        if (activeTab === 'calendar') renderCalendar();
+        if (activeTab === 'stats') renderStats();
+      }
+
+      function renderBalanceCards() {
+        var names = Object.keys(balancesMap || {});
         var grid = document.getElementById('balanceGrid');
         grid.innerHTML = names.map(function (name) {
-          var amt = Number(balances[name] || 0).toLocaleString();
+          var t = totalsMap[name] || { income: 0, expense: 0, balance: balancesMap[name] || 0 };
           return (
             '<div class="balance-box">' +
               '<div class="balance-name">' + escapeHtml(name) + ' 잔액</div>' +
-              '<div class="balance-amount">' + amt + '원</div>' +
+              '<div class="balance-amount">' + Number(t.balance || 0).toLocaleString() + '원</div>' +
+              '<div class="balance-sub">' +
+                '<span class="txt-in">입금 +' + Number(t.income || 0).toLocaleString() + '</span>' +
+                '<span class="txt-out">지출 -' + Number(t.expense || 0).toLocaleString() + '</span>' +
+              '</div>' +
             '</div>'
           );
         }).join('');
+      }
 
-        renderList();
+      function renderRecordItemHtml(r, idx, isAdmin) {
+        var isIncome = r.type === '수입';
+        var sign = isIncome ? '+' : '-';
+        var amtClass = isIncome ? 'amount-in' : 'amount-out';
+        var rowTypeClass = isIncome ? 'type-in' : 'type-out';
+        var typeTag = isIncome ? '<span class="tag-pill tag-in">입금</span>' : '<span class="tag-pill tag-out">지출</span>';
+        var photoTag = r.photoId ? '<span class="tag-pill tag-photo">📷 사진</span>' : '';
+
+        var edits = (isAdmin && r.recordTime && editHistoryByRecordKey[r.recordTime]) ? editHistoryByRecordKey[r.recordTime] : [];
+        var editTag = edits.length > 0 ? '<span class="tag-pill tag-edit">수정 ' + edits.length + '회</span>' : '';
+
+        var metaParts = [escapeHtml(r.date)];
+        if (isAdmin) metaParts.push(escapeHtml(r.child));
+        if (r.enteredBy && r.enteredBy !== r.child) metaParts.push('입력: ' + escapeHtml(r.enteredBy));
+
+        var inlineDiffHtml = '';
+        if (isAdmin && edits.length > 0) {
+          var latest = edits[0];
+          var dStr = '';
+          if (latest.delta !== null && typeof latest.delta !== 'undefined') {
+            var dn = Number(latest.delta);
+            dStr = ' (' + (dn >= 0 ? '+' : '') + dn.toLocaleString() + '원)';
+          }
+          inlineDiffHtml =
+            '<div class="inline-diff-box">' +
+              '<strong>↳ 수정이력 비교:</strong> 이전 [' + escapeHtml(latest.before) + ']' + escapeHtml(dStr) +
+              '<br/><span style="color:#92400e;">' + escapeHtml(latest.time) + ' · 작업자 ' + escapeHtml(latest.actor) + '</span>' +
+            '</div>';
+        }
+
+        return (
+          '<div class="record-item ' + rowTypeClass + '" onclick="openEditModalByObj(' + idx + ')">' +
+            '<div class="record-main">' +
+              '<div>' +
+                '<div class="record-title">' + typeTag + ' ' + escapeHtml(r.item) + ' ' + photoTag + ' ' + editTag + '</div>' +
+                '<div class="record-meta">' + metaParts.join(' · ') + '</div>' +
+              '</div>' +
+              '<div class="' + amtClass + '">' + sign + Number(r.amount || 0).toLocaleString() + '원</div>' +
+            '</div>' +
+            inlineDiffHtml +
+          '</div>'
+        );
       }
 
       function renderList() {
@@ -1018,49 +1541,260 @@
           return r.child === filter;
         });
 
-        var totalIn = 0;
-        var totalOut = 0;
+        var totalIn = 0, totalOut = 0;
         filtered.forEach(function (r) {
           if (r.type === '수입') totalIn += Number(r.amount || 0);
           else totalOut += Number(r.amount || 0);
         });
-        sumEl.textContent = '조회 합계: 수입 +' + totalIn.toLocaleString() + '원 / 지출 -' + totalOut.toLocaleString() + '원 (내역 누르면 수정·삭제)';
+        sumEl.innerHTML =
+          '총합: <span class="txt-in">입금 +' + totalIn.toLocaleString() + '원</span> · ' +
+          '<span class="txt-out">지출 -' + totalOut.toLocaleString() + '원</span> · 누르면 수정/삭제';
 
-        if (filtered.length === 0) {
+        var displayList = filtered.slice(0, isAdmin ? 50 : 30);
+        window._visibleRecords = displayList;
+
+        if (displayList.length === 0) {
           listEl.innerHTML = '<div class="empty-msg">아직 기록된 내역이 없습니다.</div>';
           return;
         }
-
-        window._filteredRecords = filtered;
-        listEl.innerHTML = filtered.map(function (r, idx) {
-          var isIncome = r.type === '수입';
-          var sign = isIncome ? '+' : '-';
-          var amtClass = isIncome ? 'amount-in' : 'amount-out';
-          var amtStr = sign + Number(r.amount || 0).toLocaleString() + '원';
-
-          var metaParts = [escapeHtml(r.date)];
-          if (isAdmin) {
-            metaParts.push(escapeHtml(r.child));
-          }
-          if (r.enteredBy && r.enteredBy !== r.child) {
-            metaParts.push('입력: ' + escapeHtml(r.enteredBy));
-          }
-
-          return (
-            '<div class="record-item" onclick="openEditModal(' + idx + ')">' +
-              '<div>' +
-                '<div class="record-title">' + escapeHtml(r.item) + '</div>' +
-                '<div class="record-meta">' + metaParts.join(' · ') + '</div>' +
-              '</div>' +
-              '<div class="' + amtClass + '">' + amtStr + '</div>' +
-            '</div>'
-          );
+        listEl.innerHTML = displayList.map(function (r, idx) {
+          return renderRecordItemHtml(r, idx, isAdmin);
         }).join('');
       }
 
+      /* ========== 달력 탭 ========== */
+      function renderCalendar() {
+        var isAdmin = currentUser && currentUser.role === '관리자';
+        var targetChild = isAdmin ? document.getElementById('calChildFilter').value : currentUser.name;
+
+        var ymPrefix = viewYear + '-' + String(viewMonth).padStart(2, '0');
+        document.getElementById('calMonthTitle').textContent = viewYear + '년 ' + viewMonth + '월';
+
+        var monthRecords = allRecords.filter(function (r) {
+          if (!r.date || r.date.indexOf(ymPrefix) !== 0) return false;
+          if (targetChild !== '전체' && r.child !== targetChild) return false;
+          return true;
+        });
+
+        var mIn = 0, mOut = 0;
+        var byDay = {};
+        monthRecords.forEach(function (r) {
+          var d = r.date;
+          if (!byDay[d]) byDay[d] = { inAmt: 0, outAmt: 0, items: [] };
+          var a = Number(r.amount) || 0;
+          if (r.type === '수입') { mIn += a; byDay[d].inAmt += a; }
+          else { mOut += a; byDay[d].outAmt += a; }
+          byDay[d].items.push(r);
+        });
+
+        document.getElementById('calMonthSub').innerHTML =
+          '<span class="txt-in">수입 +' + mIn.toLocaleString() + '원</span> · <span class="txt-out">지출 -' + mOut.toLocaleString() + '원</span>';
+
+        var stamps = (targetChild !== '전체' && noSpendMap[targetChild]) ? noSpendMap[targetChild] : [];
+        var firstDow = new Date(viewYear, viewMonth - 1, 1).getDay();
+        var lastDate = new Date(viewYear, viewMonth, 0).getDate();
+        var todayStr = getTodayString();
+
+        var cellsHtml = '';
+        for (var b = 0; b < firstDow; b++) {
+          cellsHtml += '<div class="cal-cell other"></div>';
+        }
+        for (var day = 1; day <= lastDate; day++) {
+          var dStr = ymPrefix + '-' + String(day).padStart(2, '0');
+          var info = byDay[dStr];
+          var isSel = selectedCalDate === dStr;
+          var isToday = todayStr === dStr;
+          var isStamped = stamps.indexOf(dStr) !== -1 && (!info || info.outAmt === 0);
+
+          var cls = 'cal-cell' + (isSel ? ' selected' : '') + (isToday ? ' today' : '');
+          var subHtml = '';
+          if (info && info.outAmt > 0) subHtml += '<div class="cal-amt-out">-' + fmtCompact(info.outAmt) + '</div>';
+          if (info && info.inAmt > 0) subHtml += '<div class="cal-amt-in">+' + fmtCompact(info.inAmt) + '</div>';
+          if (isStamped) subHtml += '<div class="cal-stamp">🏅</div>';
+
+          cellsHtml +=
+            '<div class="' + cls + '" onclick="selectCalDate(\'' + dStr + '\')">' +
+              '<div class="cal-day">' + day + '</div>' +
+              subHtml +
+            '</div>';
+        }
+        document.getElementById('calGrid').innerHTML = cellsHtml;
+        renderCalDayDetail(byDay, targetChild, stamps);
+      }
+
+      function selectCalDate(dStr) {
+        selectedCalDate = dStr;
+        renderCalendar();
+      }
+
+      function renderCalDayDetail(byDay, targetChild, stamps) {
+        var isAdmin = currentUser && currentUser.role === '관리자';
+        var dStr = selectedCalDate || getTodayString();
+        var parts = dStr.split('-');
+        var dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        var dowNames = ['일', '월', '화', '수', '목', '금', '토'];
+        var prefix = (dStr === getTodayString()) ? '오늘 · ' : '';
+        document.getElementById('calDayTitle').textContent =
+          prefix + Number(parts[1]) + '월 ' + Number(parts[2]) + '일 (' + dowNames[dt.getDay()] + ')';
+
+        var dayInfo = byDay[dStr];
+        var box = document.getElementById('calDayRecords');
+        if (!dayInfo || dayInfo.items.length === 0) {
+          box.innerHTML = '<div class="empty-msg" style="padding:10px 0;">이날 기록이 없어요</div>';
+        } else {
+          window._calDayRecords = dayInfo.items;
+          box.innerHTML = dayInfo.items.map(function (r, idx) {
+            var isIncome = r.type === '수입';
+            var sign = isIncome ? '+' : '-';
+            var amtClass = isIncome ? 'amount-in' : 'amount-out';
+            var rowTypeClass = isIncome ? 'type-in' : 'type-out';
+            var photoTag = r.photoId ? '<span class="tag-pill tag-photo">📷</span>' : '';
+            return (
+              '<div class="record-item ' + rowTypeClass + '" onclick="openEditModalFromCal(' + idx + ')">' +
+                '<div class="record-main">' +
+                  '<div>' +
+                    '<div class="record-title">' + escapeHtml(r.item) + ' ' + photoTag + '</div>' +
+                    '<div class="record-meta">' + escapeHtml(r.child) + ' · ' + escapeHtml(r.type) + '</div>' +
+                  '</div>' +
+                  '<div class="' + amtClass + '">' + sign + Number(r.amount || 0).toLocaleString() + '원</div>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        // 무지출 도장 버튼 (지출 0원 + 특정 자녀 선택 시)
+        var stampBtn = document.getElementById('calNoSpendBtn');
+        var hasOut = dayInfo && dayInfo.outAmt > 0;
+        if (targetChild !== '전체' && !hasOut) {
+          var isStamped = stamps.indexOf(dStr) !== -1;
+          stampBtn.classList.remove('hidden');
+          stampBtn.classList.toggle('stamped', isStamped);
+          stampBtn.textContent = isStamped ? '🏅 무지출 도장 찍은 날 · 취소' : '🏅 무지출 도장 찍기';
+        } else {
+          stampBtn.classList.add('hidden');
+        }
+      }
+
+      function onToggleNoSpend() {
+        if (!currentUser) return;
+        var isAdmin = currentUser.role === '관리자';
+        var targetChild = isAdmin ? document.getElementById('calChildFilter').value : currentUser.name;
+        if (targetChild === '전체') return;
+        var dStr = selectedCalDate || getTodayString();
+
+        // 낙관적 즉시 토글
+        if (!Array.isArray(noSpendMap[targetChild])) noSpendMap[targetChild] = [];
+        var idx = noSpendMap[targetChild].indexOf(dStr);
+        var stamped = false;
+        if (idx === -1) { noSpendMap[targetChild].push(dStr); stamped = true; }
+        else { noSpendMap[targetChild].splice(idx, 1); stamped = false; }
+        renderCalendar();
+        showToast(stamped ? '🏅 무지출 도장을 찍었어요!' : '무지출 도장을 취소했어요.', 'success');
+
+        callApi('toggleNoSpend', {
+          payload: { loginName: currentUser.name, loginPw: currentUser.pw, date: dStr, child: targetChild }
+        }, function (res) {
+          if (res && res.ok && res.noSpend) {
+            noSpendMap = res.noSpend;
+            renderCalendar();
+          }
+        }, function () {
+          showToast('무지출 도장 동기화 실패', 'error');
+        });
+      }
+
+      /* ========== 통계 탭 ========== */
+      function renderStats() {
+        var isAdmin = currentUser && currentUser.role === '관리자';
+        var targetChild = isAdmin ? document.getElementById('statChildFilter').value : currentUser.name;
+        var ymPrefix = viewYear + '-' + String(viewMonth).padStart(2, '0');
+        document.getElementById('statMonthTitle').textContent = viewYear + '년 ' + viewMonth + '월';
+
+        var targetRecords = allRecords.filter(function (r) {
+          return targetChild === '전체' || r.child === targetChild;
+        });
+
+        var monthIn = 0, monthOut = 0;
+        var catMap = {};
+        targetRecords.forEach(function (r) {
+          if (r.date && r.date.indexOf(ymPrefix) === 0) {
+            var a = Number(r.amount) || 0;
+            if (r.type === '수입') monthIn += a;
+            else {
+              monthOut += a;
+              var k = r.item || '기타';
+              catMap[k] = (catMap[k] || 0) + a;
+            }
+          }
+        });
+
+        var curBal = 0;
+        if (targetChild === '전체') {
+          Object.keys(balancesMap).forEach(function (k) { curBal += Number(balancesMap[k] || 0); });
+        } else {
+          curBal = Number(balancesMap[targetChild] || 0);
+        }
+
+        document.getElementById('statInVal').textContent = monthIn.toLocaleString() + '원';
+        document.getElementById('statOutVal').textContent = monthOut.toLocaleString() + '원';
+        document.getElementById('statBalVal').textContent = curBal.toLocaleString() + '원';
+
+        // 최근 6개월 막대 차트
+        var months = [];
+        for (var offset = 5; offset >= 0; offset--) {
+          var dt = new Date(viewYear, viewMonth - 1 - offset, 1);
+          var y = dt.getFullYear();
+          var m = dt.getMonth() + 1;
+          var key = y + '-' + String(m).padStart(2, '0');
+          var sum = 0;
+          targetRecords.forEach(function (r) {
+            if (r.type !== '수입' && r.date && r.date.indexOf(key) === 0) {
+              sum += Number(r.amount) || 0;
+            }
+          });
+          months.push({ label: m + '월', sum: sum, isCurrent: offset === 0 });
+        }
+
+        var maxSum = Math.max.apply(null, months.map(function (x) { return x.sum; }).concat([1]));
+        document.getElementById('statBarChart').innerHTML = months.map(function (m) {
+          var pct = m.sum > 0 ? Math.max(10, Math.round((m.sum / maxSum) * 100)) : 3;
+          return (
+            '<div class="bar-col">' +
+              '<div class="bar-val">' + (m.sum > 0 ? fmtCompact(m.sum) : '0') + '</div>' +
+              '<div class="bar-fill' + (m.isCurrent ? ' current' : '') + '" style="height:' + pct + '%;"></div>' +
+              '<div class="bar-lbl' + (m.isCurrent ? ' current' : '') + '">' + m.label + '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        // 어디에 썼나
+        var cats = Object.keys(catMap).map(function (k) {
+          return { name: k, sum: catMap[k] };
+        }).sort(function (a, b) { return b.sum - a.sum; });
+
+        var catBox = document.getElementById('statCategoryList');
+        if (cats.length === 0) {
+          catBox.innerHTML = '<div class="empty-msg">이번 달 지출 내역이 없습니다.</div>';
+        } else {
+          catBox.innerHTML = cats.map(function (c) {
+            var pct = monthOut > 0 ? Math.round((c.sum / monthOut) * 100) : 0;
+            return (
+              '<div class="cat-row">' +
+                '<div class="cat-row-top">' +
+                  '<span>' + escapeHtml(c.name) + '</span>' +
+                  '<span><span class="cat-pct">' + pct + '%</span>' + c.sum.toLocaleString() + '원</span>' +
+                '</div>' +
+                '<div class="cat-track"><div class="cat-bar" style="width:' + Math.max(4, pct) + '%;"></div></div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+      }
+
+      /* ========== 저장 (낙관적 UI 즉시 반영) ========== */
       function submitData() {
         if (!currentUser) return;
-
         var isAdmin = currentUser.role === '관리자';
         var dateVal = document.getElementById('date').value;
         var childVal = isAdmin ? document.getElementById('targetChild').value : currentUser.name;
@@ -1073,63 +1807,144 @@
           return;
         }
 
-        var btn = document.getElementById('submitBtn');
-        var originalText = btn.textContent;
-        btn.disabled = true;
-        btn.textContent = '저장 중...';
+        var photoDataToSend = pendingAddPhotoData;
+        var tempKey = 'TMP_' + Date.now();
+        var backupRecords = allRecords.slice();
 
-        var payload = {
-          loginName: currentUser.name,
-          loginPw: currentUser.pw,
+        // 즉시 UI 반영 (0.05초 체감)
+        var optimisticRec = {
+          rowIndex: -1,
+          recordTime: tempKey,
           date: dateVal,
           child: childVal,
           type: typeVal,
           item: itemVal,
-          amount: amountVal
+          amount: amountVal,
+          enteredBy: currentUser.name,
+          photoId: photoDataToSend ? tempKey : ''
         };
+        if (photoDataToSend) photoCache[tempKey] = photoDataToSend;
 
-        callApi('appendData', { payload: payload }, function (res) {
-          btn.disabled = false;
-          btn.textContent = originalText;
+        allRecords.unshift(optimisticRec);
+        document.getElementById('item').value = '';
+        document.getElementById('amount').value = '';
+        clearAddPhoto();
+        syncChipHighlight();
+        rebuildLocalStatsAndRender();
+        showToast(photoDataToSend ? '저장 완료! (사진 업로드 중...)' : '저장 완료!', 'success');
 
+        callApi('appendData', {
+          payload: {
+            loginName: currentUser.name,
+            loginPw: currentUser.pw,
+            date: dateVal,
+            child: childVal,
+            type: typeVal,
+            item: itemVal,
+            amount: amountVal,
+            photoData: photoDataToSend
+          }
+        }, function (res) {
           if (!res || !res.ok) {
-            showToast((res && res.message) ? res.message : '저장에 실패했습니다.', 'error');
+            allRecords = backupRecords;
+            rebuildLocalStatsAndRender();
+            showToast((res && res.message) ? res.message : '서버 저장 실패', 'error');
             return;
           }
-
-          document.getElementById('item').value = '';
-          document.getElementById('amount').value = '';
-          syncChipHighlight();
           renderDashboard(res);
-          showToast('저장 완료되었습니다.', 'success');
-        }, function (err) {
-          btn.disabled = false;
-          btn.textContent = originalText;
-          showToast('오류가 발생했습니다: ' + (err && err.message ? err.message : String(err)), 'error');
+          if (photoDataToSend) showToast('사진까지 저장 완료!', 'success');
+        }, function () {
+          allRecords = backupRecords;
+          rebuildLocalStatsAndRender();
+          showToast('네트워크 오류로 저장이 취소되었습니다.', 'error');
         });
       }
 
+      /* ========== 수정 / 삭제 모달 (낙관적 즉시 반영) ========== */
       var editingRecord = null;
       var deleteConfirmTimer = null;
 
-      function openEditModal(idx) {
-        if (!currentUser || !window._filteredRecords || !window._filteredRecords[idx]) return;
-        editingRecord = window._filteredRecords[idx];
+      function openEditModalByObj(idx) {
+        if (!window._visibleRecords || !window._visibleRecords[idx]) return;
+        openEditModalCore(window._visibleRecords[idx]);
+      }
+
+      function openEditModalFromCal(idx) {
+        if (!window._calDayRecords || !window._calDayRecords[idx]) return;
+        openEditModalCore(window._calDayRecords[idx]);
+      }
+
+      function openEditModalCore(rec) {
+        if (!currentUser || !rec) return;
+        if (String(rec.recordTime || '').indexOf('TMP_') === 0) {
+          showToast('서버 동기화가 완료된 뒤 수정할 수 있습니다.', 'error');
+          return;
+        }
+        editingRecord = rec;
         var isAdmin = currentUser.role === '관리자';
 
         var childGroup = document.getElementById('editChildGroup');
         if (isAdmin) {
           childGroup.classList.remove('hidden');
-          document.getElementById('editChild').value = editingRecord.child || '은서';
+          document.getElementById('editChild').value = rec.child || '은서';
         } else {
           childGroup.classList.add('hidden');
         }
 
-        document.getElementById('editDate').value = editingRecord.date || getTodayString();
-        document.getElementById('editType').value = editingRecord.type || '지출';
-        document.getElementById('editItem').value = editingRecord.item || '';
-        document.getElementById('editAmount').value = editingRecord.amount || '';
+        document.getElementById('editDate').value = rec.date || getTodayString();
+        document.getElementById('editType').value = rec.type || '지출';
+        document.getElementById('editItem').value = rec.item || '';
+        document.getElementById('editAmount').value = rec.amount || '';
         document.getElementById('editError').textContent = '';
+
+        // 부모용 수정 이력 인라인 요약
+        var inlineBox = document.getElementById('editHistoryInlineBox');
+        var edits = (isAdmin && rec.recordTime && editHistoryByRecordKey[rec.recordTime]) ? editHistoryByRecordKey[rec.recordTime] : [];
+        if (edits.length > 0) {
+          inlineBox.classList.remove('hidden');
+          inlineBox.innerHTML = '<strong>수정 이력 (' + edits.length + '건)</strong><br/>' +
+            edits.map(function (h) {
+              return '• ' + escapeHtml(h.time) + ' (' + escapeHtml(h.actor) + ') 이전: ' + escapeHtml(h.before);
+            }).join('<br/>');
+        } else {
+          inlineBox.classList.add('hidden');
+        }
+
+        // 사진 로드
+        pendingEditPhotoData = '';
+        pendingRemoveEditPhoto = false;
+        var previewWrap = document.getElementById('editPhotoPreviewWrap');
+        var thumb = document.getElementById('editPhotoThumb');
+        var statusEl = document.getElementById('editPhotoStatus');
+        previewWrap.classList.add('hidden');
+        thumb.src = '';
+        statusEl.textContent = '';
+
+        if (rec.photoId) {
+          if (photoCache[rec.photoId]) {
+            thumb.src = photoCache[rec.photoId];
+            previewWrap.classList.remove('hidden');
+          } else {
+            statusEl.textContent = '사진 불러오는 중...';
+            var pid = rec.photoId;
+            callApi('getPhoto', {
+              payload: { loginName: currentUser.name, loginPw: currentUser.pw, photoId: pid }
+            }, function (res) {
+              if (res && res.ok && res.dataUrl) {
+                photoCache[pid] = res.dataUrl;
+                if (editingRecord && editingRecord.photoId === pid && !pendingRemoveEditPhoto && !pendingEditPhotoData) {
+                  thumb.src = res.dataUrl;
+                  previewWrap.classList.remove('hidden');
+                  statusEl.textContent = '';
+                }
+              } else {
+                statusEl.textContent = '사진을 불러오지 못했습니다.';
+              }
+            }, function () {
+              statusEl.textContent = '사진 로드 오류';
+            });
+          }
+        }
 
         resetDeleteConfirm();
         document.getElementById('editModal').classList.remove('hidden');
@@ -1142,10 +1957,7 @@
       }
 
       function resetDeleteConfirm() {
-        if (deleteConfirmTimer) {
-          clearTimeout(deleteConfirmTimer);
-          deleteConfirmTimer = null;
-        }
+        if (deleteConfirmTimer) { clearTimeout(deleteConfirmTimer); deleteConfirmTimer = null; }
         var delBtn = document.getElementById('editDeleteBtn');
         delBtn.className = 'btn-danger';
         delBtn.textContent = '삭제';
@@ -1162,32 +1974,34 @@
           return;
         }
 
-        if (deleteConfirmTimer) clearTimeout(deleteConfirmTimer);
-        delBtn.disabled = true;
-        delBtn.textContent = '삭제 중...';
-        document.getElementById('editSaveBtn').disabled = true;
+        var targetRec = editingRecord;
+        var backupRecords = allRecords.slice();
+
+        // 낙관적 즉시 삭제
+        allRecords = allRecords.filter(function (r) { return r !== targetRec; });
+        closeEditModal();
+        rebuildLocalStatsAndRender();
+        showToast('삭제되었습니다.', 'success');
 
         callApi('deleteData', {
           payload: {
             loginName: currentUser.name,
             loginPw: currentUser.pw,
-            rowIndex: editingRecord.rowIndex,
-            recordTime: editingRecord.recordTime
+            rowIndex: targetRec.rowIndex,
+            recordTime: targetRec.recordTime
           }
         }, function (res) {
-          document.getElementById('editSaveBtn').disabled = false;
-          resetDeleteConfirm();
           if (!res || !res.ok) {
-            document.getElementById('editError').textContent = (res && res.message) ? res.message : '삭제에 실패했습니다.';
+            allRecords = backupRecords;
+            rebuildLocalStatsAndRender();
+            showToast((res && res.message) ? res.message : '삭제에 실패했습니다.', 'error');
             return;
           }
-          closeEditModal();
           renderDashboard(res);
-          showToast('내역이 삭제되었습니다.', 'success');
-        }, function (err) {
-          document.getElementById('editSaveBtn').disabled = false;
-          resetDeleteConfirm();
-          document.getElementById('editError').textContent = '오류가 발생했습니다: ' + (err && err.message ? err.message : String(err));
+        }, function () {
+          allRecords = backupRecords;
+          rebuildLocalStatsAndRender();
+          showToast('네트워크 오류로 삭제가 취소되었습니다.', 'error');
         });
       }
 
@@ -1207,42 +2021,54 @@
           return;
         }
 
-        var btn = document.getElementById('editSaveBtn');
-        btn.disabled = true;
-        btn.textContent = '저장 중...';
-        document.getElementById('editDeleteBtn').disabled = true;
+        var targetRec = editingRecord;
+        var backupRecords = allRecords.map(function (r) { return Object.assign({}, r); });
+        var photoDataToSend = pendingEditPhotoData;
+        var removePhotoFlag = pendingRemoveEditPhoto;
+
+        // 낙관적 즉시 수정
+        targetRec.date = dateVal;
+        targetRec.child = childVal;
+        targetRec.type = typeVal;
+        targetRec.item = itemVal;
+        targetRec.amount = amountVal;
+        if (removePhotoFlag) targetRec.photoId = '';
+        else if (photoDataToSend) targetRec.photoId = 'TMP_P_' + Date.now();
+
+        closeEditModal();
+        rebuildLocalStatsAndRender();
+        showToast('수정되었습니다.', 'success');
 
         callApi('updateData', {
           payload: {
             loginName: currentUser.name,
             loginPw: currentUser.pw,
-            rowIndex: editingRecord.rowIndex,
-            recordTime: editingRecord.recordTime,
+            rowIndex: targetRec.rowIndex,
+            recordTime: targetRec.recordTime,
             date: dateVal,
             child: childVal,
             type: typeVal,
             item: itemVal,
-            amount: amountVal
+            amount: amountVal,
+            photoData: photoDataToSend,
+            removePhoto: removePhotoFlag
           }
         }, function (res) {
-          btn.disabled = false;
-          btn.textContent = '수정 저장';
-          document.getElementById('editDeleteBtn').disabled = false;
           if (!res || !res.ok) {
-            errEl.textContent = (res && res.message) ? res.message : '수정에 실패했습니다.';
+            allRecords = backupRecords;
+            rebuildLocalStatsAndRender();
+            showToast((res && res.message) ? res.message : '수정에 실패했습니다.', 'error');
             return;
           }
-          closeEditModal();
           renderDashboard(res);
-          showToast('내역이 수정되었습니다.', 'success');
-        }, function (err) {
-          btn.disabled = false;
-          btn.textContent = '수정 저장';
-          document.getElementById('editDeleteBtn').disabled = false;
-          errEl.textContent = '오류가 발생했습니다: ' + (err && err.message ? err.message : String(err));
+        }, function () {
+          allRecords = backupRecords;
+          rebuildLocalStatsAndRender();
+          showToast('네트워크 오류로 수정이 취소되었습니다.', 'error');
         });
       }
 
+      /* ========== 부모 전용 감사 이력 모달 ========== */
       function openHistoryModal() {
         if (!currentUser || currentUser.role !== '관리자') return;
         renderHistoryStats();
@@ -1250,13 +2076,14 @@
         document.getElementById('historyModal').classList.remove('hidden');
       }
 
+      function closeHistoryModal() {
+        document.getElementById('historyModal').classList.add('hidden');
+      }
+
       function renderHistoryStats() {
         var box = document.getElementById('historyChildStats');
         var names = Object.keys(childStatsMap || {});
-        if (names.length === 0) {
-          box.innerHTML = '';
-          return;
-        }
+        if (names.length === 0) { box.innerHTML = ''; return; }
         box.innerHTML = '<div class="grid-2">' + names.map(function (n) {
           var s = childStatsMap[n] || {};
           var pNet = Number(s.parentIn || 0) - Number(s.parentOut || 0);
@@ -1266,8 +2093,8 @@
           return (
             '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;font-size:12px;">' +
               '<div style="font-weight:800;color:#1e293b;margin-bottom:3px;">' + escapeHtml(n) + ' 기록 현황</div>' +
-              '<div style="color:#475569;">부모 입력: <strong style="color:#16a34a;">' + (pNet >= 0 ? '+' : '') + pNet.toLocaleString() + '원</strong></div>' +
-              '<div style="color:#475569;">아이 기록(' + cCnt + '건): <strong style="color:#dc2626;">-' + cOut.toLocaleString() + '원</strong>' + (cIn > 0 ? ' / +' + cIn.toLocaleString() + '원' : '') + '</div>' +
+              '<div style="color:#475569;">부모 입력: <strong class="txt-in">' + (pNet >= 0 ? '+' : '') + pNet.toLocaleString() + '원</strong></div>' +
+              '<div style="color:#475569;">아이 기록(' + cCnt + '건): <strong class="txt-out">-' + cOut.toLocaleString() + '원</strong>' + (cIn > 0 ? ' / +' + cIn.toLocaleString() + '원' : '') + '</div>' +
             '</div>'
           );
         }).join('') + '</div>';
@@ -1299,7 +2126,7 @@
           var deltaHtml = '';
           if (h.delta !== null && typeof h.delta !== 'undefined') {
             var dNum = Number(h.delta);
-            var dColor = dNum >= 0 ? '#16a34a' : '#dc2626';
+            var dColor = dNum >= 0 ? '#15803d' : '#dc2626';
             var dStr = (dNum >= 0 ? '+' : '') + dNum.toLocaleString() + '원';
             var balStr = (h.balanceAfter !== null && typeof h.balanceAfter !== 'undefined')
               ? ' · 변경후 잔액 ' + Number(h.balanceAfter).toLocaleString() + '원'
@@ -1321,10 +2148,7 @@
         }).join('');
       }
 
-      function closeHistoryModal() {
-        document.getElementById('historyModal').classList.add('hidden');
-      }
-
+      /* ========== 비밀번호 변경 모달 ========== */
       function openPwModal() {
         if (!currentUser) return;
         var isAdmin = currentUser.role === '관리자';
@@ -1334,8 +2158,7 @@
 
         if (isAdmin) {
           targetGroup.classList.remove('hidden');
-          var opts = [currentUser.name, '은서', '준서'];
-          opts.forEach(function (n) {
+          [currentUser.name, '은서', '준서'].forEach(function (n) {
             var opt = document.createElement('option');
             opt.value = n;
             opt.textContent = (n === currentUser.name) ? (n + ' (본인)') : n;
@@ -1366,44 +2189,26 @@
         var errEl = document.getElementById('pwError');
         errEl.textContent = '';
 
-        if (!curPw) {
-          errEl.textContent = '현재 로그인 비밀번호를 입력해 주세요.';
-          return;
-        }
-        if (!/^\d{4}$/.test(newPw)) {
-          errEl.textContent = '새 비밀번호는 숫자 4자리로 입력해 주세요.';
-          return;
-        }
-        if (newPw !== confirmPw) {
-          errEl.textContent = '새 비밀번호 확인이 일치하지 않습니다.';
-          return;
-        }
+        if (!curPw) { errEl.textContent = '현재 로그인 비밀번호를 입력해 주세요.'; return; }
+        if (!/^\d{4}$/.test(newPw)) { errEl.textContent = '새 비밀번호는 숫자 4자리로 입력해 주세요.'; return; }
+        if (newPw !== confirmPw) { errEl.textContent = '새 비밀번호 확인이 일치하지 않습니다.'; return; }
 
         var btn = document.getElementById('pwSaveBtn');
         btn.disabled = true;
         btn.textContent = '변경 중...';
 
         callApi('changePassword', {
-          payload: {
-            loginName: currentUser.name,
-            loginPw: currentUser.pw,
-            targetName: targetName,
-            newPw: newPw
-          }
+          payload: { loginName: currentUser.name, loginPw: currentUser.pw, targetName: targetName, newPw: newPw }
         }, function (res) {
           btn.disabled = false;
           btn.textContent = '변경 저장';
-
           if (!res || !res.ok) {
             errEl.textContent = (res && res.message) ? res.message : '비밀번호 변경에 실패했습니다.';
             return;
           }
-
           if (res.isSelf) {
             currentUser.pw = newPw;
-            try {
-              localStorage.setItem(STORAGE_KEY, JSON.stringify({ name: currentUser.name, pw: newPw }));
-            } catch (e) {}
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ name: currentUser.name, pw: newPw })); } catch (e) {}
           }
           closePwModal();
           showToast(res.targetName + ' 비밀번호가 변경되었습니다.', 'success');
