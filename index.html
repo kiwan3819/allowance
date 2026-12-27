@@ -7,6 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="용돈기입장" />
     <meta name="theme-color" content="#f3f6fb" />
+    <base target="_top" />
     <style>
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
       body {
@@ -466,6 +467,7 @@
             <span id="roleBadge" class="badge"></span>
           </h2>
           <div class="top-actions">
+            <button type="button" id="historyBtn" class="sub-btn hidden" onclick="openHistoryModal()">이력</button>
             <button type="button" class="sub-btn" onclick="openPwModal()">비번변경</button>
             <button type="button" class="logout-btn" onclick="doLogout()">로그아웃</button>
           </div>
@@ -542,6 +544,17 @@
             </select>
           </div>
           <div id="recordList"></div>
+        </div>
+      </div>
+
+      <!-- 부모 전용 수정·삭제 이력 모달 (배경 클릭 닫힘 방지) -->
+      <div id="historyModal" class="modal-backdrop hidden">
+        <div class="modal-card" style="max-height: 82vh; display: flex; flex-direction: column;">
+          <div class="modal-header">
+            <h3 class="modal-title">수정 · 삭제 이력</h3>
+            <button type="button" class="modal-close-x" onclick="closeHistoryModal()">✕</button>
+          </div>
+          <div id="historyList" style="overflow-y: auto; flex: 1; padding-right: 2px;"></div>
         </div>
       </div>
 
@@ -658,7 +671,20 @@
       var toastTimer = null;
       var STORAGE_KEY = 'allowance_login_v1';
       var GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzo8jB3xR9tDnb5OCwO88PqgqUyHPliAXj-qpn7MnIdAZJhKtC8M-b6FoiGri2Gwvk3/exec';
-      function callGasApi(action, dataObj, onSuccess, onFailure) {
+      var historyLogs = [];
+
+      function callApi(action, dataObj, onSuccess, onFailure) {
+        if (typeof google !== 'undefined' && google.script && google.script.run) {
+          var runner = google.script.run
+            .withSuccessHandler(function (res) { if (onSuccess) onSuccess(res); })
+            .withFailureHandler(function (err) { if (onFailure) onFailure(err); });
+          if (action === 'loginAndGetData') {
+            runner.loginAndGetData(dataObj.name, dataObj.pw);
+          } else {
+            runner[action](dataObj.payload);
+          }
+          return;
+        }
         fetch(GAS_API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -790,52 +816,56 @@
         btn.disabled = true;
         btn.textContent = '저장 중...';
 
-        callGasApi('saveQuickItems', { payload: {
+        callApi('saveQuickItems', {
+          payload: {
             loginName: currentUser.name,
             loginPw: currentUser.pw,
             type: t,
             action: 'add',
             label: label
-          } }, function (res) {
-            btn.disabled = false;
-            btn.textContent = '추가하기';
-            if (!res || !res.ok) {
-              errEl.textContent = (res && res.message) ? res.message : '항목 추가에 실패했습니다.';
-              return;
-            }
-            if (res.quickItems) quickItems = res.quickItems;
-            setType(t);
-            document.getElementById('item').value = label;
-            syncChipHighlight();
-            closeItemModal();
-            showToast('자주 쓰는 항목이 추가되었습니다.', 'success');
-          }, function (err) {
-            btn.disabled = false;
-            btn.textContent = '추가하기';
-            errEl.textContent = '오류가 발생했습니다: ' + (err && err.message ? err.message : String(err));
-          });
+          }
+        }, function (res) {
+          btn.disabled = false;
+          btn.textContent = '추가하기';
+          if (!res || !res.ok) {
+            errEl.textContent = (res && res.message) ? res.message : '항목 추가에 실패했습니다.';
+            return;
+          }
+          if (res.quickItems) quickItems = res.quickItems;
+          setType(t);
+          document.getElementById('item').value = label;
+          syncChipHighlight();
+          closeItemModal();
+          showToast('자주 쓰는 항목이 추가되었습니다.', 'success');
+        }, function (err) {
+          btn.disabled = false;
+          btn.textContent = '추가하기';
+          errEl.textContent = '오류가 발생했습니다: ' + (err && err.message ? err.message : String(err));
+        });
       }
 
       function removeQuickItem(label) {
         if (!currentUser || !label) return;
         var t = document.getElementById('type').value || '지출';
-        callGasApi('saveQuickItems', { payload: {
+        callApi('saveQuickItems', {
+          payload: {
             loginName: currentUser.name,
             loginPw: currentUser.pw,
             type: t,
             action: 'remove',
             label: label
-          } }, function (res) {
-            if (!res || !res.ok) {
-              showToast((res && res.message) ? res.message : '삭제에 실패했습니다.', 'error');
-              return;
-            }
-            if (res.quickItems) quickItems = res.quickItems;
-            renderQuickItemChips();
-            showToast('항목이 삭제되었습니다.', 'success');
-          }, function () {
-            showToast('항목 삭제 중 오류가 발생했습니다.', 'error');
-          });
+          }
+        }, function (res) {
+          if (!res || !res.ok) {
+            showToast((res && res.message) ? res.message : '삭제에 실패했습니다.', 'error');
+            return;
+          }
+          if (res.quickItems) quickItems = res.quickItems;
+          renderQuickItemChips();
+          showToast('항목이 삭제되었습니다.', 'success');
+        }, function () {
+          showToast('항목 삭제 중 오류가 발생했습니다.', 'error');
+        });
       }
 
       function addAmount(delta) {
@@ -863,33 +893,33 @@
         btn.disabled = true;
         btn.textContent = '확인 중...';
 
-        callGasApi('loginAndGetData', { name: name, pw: pw }, function (res) {
-            btn.disabled = false;
-            btn.textContent = '로그인';
+        callApi('loginAndGetData', { name: name, pw: pw }, function (res) {
+          btn.disabled = false;
+          btn.textContent = '로그인';
 
-            if (!res || !res.ok) {
-              errEl.textContent = (res && res.message) ? res.message : '로그인에 실패했습니다.';
-              localStorage.removeItem(STORAGE_KEY);
-              return;
-            }
+          if (!res || !res.ok) {
+            errEl.textContent = (res && res.message) ? res.message : '로그인에 실패했습니다.';
+            localStorage.removeItem(STORAGE_KEY);
+            return;
+          }
 
-            currentUser = {
-              name: res.user.name,
-              pw: pw,
-              role: res.user.role
-            };
+          currentUser = {
+            name: res.user.name,
+            pw: pw,
+            role: res.user.role
+          };
 
-            try {
-              localStorage.setItem(STORAGE_KEY, JSON.stringify({ name: name, pw: pw }));
-            } catch (e) {}
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ name: name, pw: pw }));
+          } catch (e) {}
 
-            document.getElementById('loginPw').value = '';
-            showApp(res);
-          }, function (err) {
-            btn.disabled = false;
-            btn.textContent = '로그인';
-            errEl.textContent = '오류가 발생했습니다: ' + (err && err.message ? err.message : String(err));
-          });
+          document.getElementById('loginPw').value = '';
+          showApp(res);
+        }, function (err) {
+          btn.disabled = false;
+          btn.textContent = '로그인';
+          errEl.textContent = '오류가 발생했습니다: ' + (err && err.message ? err.message : String(err));
+        });
       }
 
       function doLogout() {
@@ -915,10 +945,13 @@
         var filterChild = document.getElementById('filterChild');
         var submitBtn = document.getElementById('submitBtn');
 
+        var historyBtn = document.getElementById('historyBtn');
+
         if (isAdmin) {
           dateChildGrid.className = 'grid-2';
           targetGroup.classList.remove('hidden');
           filterChild.classList.remove('hidden');
+          historyBtn.classList.remove('hidden');
           setType('수입');
           submitBtn.textContent = '용돈 지급 / 내역 기록';
           document.getElementById('listTitle').textContent = '자녀 최근 내역';
@@ -926,6 +959,7 @@
           dateChildGrid.className = '';
           targetGroup.classList.add('hidden');
           filterChild.classList.add('hidden');
+          historyBtn.classList.add('hidden');
           setType('지출');
           submitBtn.textContent = '기록하기';
           document.getElementById('listTitle').textContent = '내 최근 내역';
@@ -941,6 +975,7 @@
           renderQuickItemChips();
         }
         allRecords = res.recent || [];
+        historyLogs = Array.isArray(res.history) ? res.history : [];
 
         var balances = res.balances || {};
         var names = Object.keys(balances);
@@ -1039,25 +1074,25 @@
           amount: amountVal
         };
 
-        callGasApi('appendData', { payload: payload }, function (res) {
-            btn.disabled = false;
-            btn.textContent = originalText;
+        callApi('appendData', { payload: payload }, function (res) {
+          btn.disabled = false;
+          btn.textContent = originalText;
 
-            if (!res || !res.ok) {
-              showToast((res && res.message) ? res.message : '저장에 실패했습니다.', 'error');
-              return;
-            }
+          if (!res || !res.ok) {
+            showToast((res && res.message) ? res.message : '저장에 실패했습니다.', 'error');
+            return;
+          }
 
-            document.getElementById('item').value = '';
-            document.getElementById('amount').value = '';
-            syncChipHighlight();
-            renderDashboard(res);
-            showToast('저장 완료되었습니다.', 'success');
-          }, function (err) {
-            btn.disabled = false;
-            btn.textContent = originalText;
-            showToast('오류가 발생했습니다: ' + (err && err.message ? err.message : String(err)), 'error');
-          });
+          document.getElementById('item').value = '';
+          document.getElementById('amount').value = '';
+          syncChipHighlight();
+          renderDashboard(res);
+          showToast('저장 완료되었습니다.', 'success');
+        }, function (err) {
+          btn.disabled = false;
+          btn.textContent = originalText;
+          showToast('오류가 발생했습니다: ' + (err && err.message ? err.message : String(err)), 'error');
+        });
       }
 
       var editingRecord = null;
@@ -1118,32 +1153,28 @@
         delBtn.textContent = '삭제 중...';
         document.getElementById('editSaveBtn').disabled = true;
 
-        callGasApi('changePassword', { payload: {
-            loginName: currentUser.name,
-            loginPw: currentUser.pw,
-            targetName: targetName,
-            newPw: newPw
-          } }, function (res) {
-            document.getElementById('editSaveBtn').disabled = false;
-            resetDeleteConfirm();
-            if (!res || !res.ok) {
-              document.getElementById('editError').textContent = (res && res.message) ? res.message : '삭제에 실패했습니다.';
-              return;
-            }
-            closeEditModal();
-            renderDashboard(res);
-            showToast('내역이 삭제되었습니다.', 'success');
-          }, function (err) {
-            document.getElementById('editSaveBtn').disabled = false;
-            resetDeleteConfirm();
-            document.getElementById('editError').textContent = '오류가 발생했습니다: ' + (err && err.message ? err.message : String(err));
-          })
-          .deleteData({
+        callApi('deleteData', {
+          payload: {
             loginName: currentUser.name,
             loginPw: currentUser.pw,
             rowIndex: editingRecord.rowIndex,
             recordTime: editingRecord.recordTime
-          });
+          }
+        }, function (res) {
+          document.getElementById('editSaveBtn').disabled = false;
+          resetDeleteConfirm();
+          if (!res || !res.ok) {
+            document.getElementById('editError').textContent = (res && res.message) ? res.message : '삭제에 실패했습니다.';
+            return;
+          }
+          closeEditModal();
+          renderDashboard(res);
+          showToast('내역이 삭제되었습니다.', 'success');
+        }, function (err) {
+          document.getElementById('editSaveBtn').disabled = false;
+          resetDeleteConfirm();
+          document.getElementById('editError').textContent = '오류가 발생했습니다: ' + (err && err.message ? err.message : String(err));
+        });
       }
 
       function submitEditData() {
@@ -1167,7 +1198,8 @@
         btn.textContent = '저장 중...';
         document.getElementById('editDeleteBtn').disabled = true;
 
-        callGasApi('updateData', { payload: {
+        callApi('updateData', {
+          payload: {
             loginName: currentUser.name,
             loginPw: currentUser.pw,
             rowIndex: editingRecord.rowIndex,
@@ -1177,23 +1209,54 @@
             type: typeVal,
             item: itemVal,
             amount: amountVal
-          } }, function (res) {
-            btn.disabled = false;
-            btn.textContent = '수정 저장';
-            document.getElementById('editDeleteBtn').disabled = false;
-            if (!res || !res.ok) {
-              errEl.textContent = (res && res.message) ? res.message : '수정에 실패했습니다.';
-              return;
-            }
-            closeEditModal();
-            renderDashboard(res);
-            showToast('내역이 수정되었습니다.', 'success');
-          }, function (err) {
-            btn.disabled = false;
-            btn.textContent = '수정 저장';
-            document.getElementById('editDeleteBtn').disabled = false;
-            errEl.textContent = '오류가 발생했습니다: ' + (err && err.message ? err.message : String(err));
-          });
+          }
+        }, function (res) {
+          btn.disabled = false;
+          btn.textContent = '수정 저장';
+          document.getElementById('editDeleteBtn').disabled = false;
+          if (!res || !res.ok) {
+            errEl.textContent = (res && res.message) ? res.message : '수정에 실패했습니다.';
+            return;
+          }
+          closeEditModal();
+          renderDashboard(res);
+          showToast('내역이 수정되었습니다.', 'success');
+        }, function (err) {
+          btn.disabled = false;
+          btn.textContent = '수정 저장';
+          document.getElementById('editDeleteBtn').disabled = false;
+          errEl.textContent = '오류가 발생했습니다: ' + (err && err.message ? err.message : String(err));
+        });
+      }
+
+      function openHistoryModal() {
+        if (!currentUser || currentUser.role !== '관리자') return;
+        var el = document.getElementById('historyList');
+        if (!historyLogs || historyLogs.length === 0) {
+          el.innerHTML = '<div class="empty-msg">아직 수정·삭제된 이력이 없습니다.</div>';
+        } else {
+          el.innerHTML = historyLogs.map(function (h) {
+            var isDel = h.action === '삭제';
+            var tagStyle = isDel
+              ? 'background:#fee2e2;color:#b91c1c;'
+              : 'background:#fef3c7;color:#92400e;';
+            return (
+              '<div style="padding:10px 0;border-bottom:1px solid #f1f5f9;">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
+                  '<span><span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;' + tagStyle + '">' + escapeHtml(h.action) + '</span> <strong>' + escapeHtml(h.child) + '</strong></span>' +
+                  '<span style="font-size:11.5px;color:#6b7280;">' + escapeHtml(h.time) + ' · ' + escapeHtml(h.actor) + '</span>' +
+                '</div>' +
+                '<div style="font-size:12.5px;color:#6b7280;">이전: ' + escapeHtml(h.before) + '</div>' +
+                (isDel ? '' : '<div style="font-size:12.5px;color:#1d4ed8;font-weight:600;margin-top:2px;">변경: ' + escapeHtml(h.after) + '</div>') +
+              '</div>'
+            );
+          }).join('');
+        }
+        document.getElementById('historyModal').classList.remove('hidden');
+      }
+
+      function closeHistoryModal() {
+        document.getElementById('historyModal').classList.add('hidden');
       }
 
       function openPwModal() {
@@ -1254,7 +1317,7 @@
         btn.disabled = true;
         btn.textContent = '변경 중...';
 
-        callGasApi('changePassword', {
+        callApi('changePassword', {
           payload: {
             loginName: currentUser.name,
             loginPw: currentUser.pw,
