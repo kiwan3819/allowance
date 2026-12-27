@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>우리집 용돈기입장</title>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="용돈기입장" />
+    <meta name="theme-color" content="#f3f6fb" />
+    <style>
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background-color: #f3f6fb;
+        color: #1f2937;
+        margin: 0;
+        padding: 14px 14px 48px;
+      }
+      .container {
+        max-width: 480px;
+        margin: 0 auto;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        gap: 8px;
+      }
+      .top-bar h2 {
+        margin: 0;
+        font-size: 19px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .top-actions {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-shrink: 0;
+      }
+      .logout-btn {
+        width: auto;
+        padding: 6px 11px;
+        font-size: 12.5px;
+        font-weight: 600;
+        background-color: #e5e7eb;
+        color: #374151;
+        border-radius: 8px;
+      }
+      .sub-btn {
+        width: auto;
+        padding: 6px 10px;
+        font-size: 12.5px;
+        font-weight: 600;
+        background-color: #eff6ff;
+        color: #1d4ed8;
+        border-radius: 8px;
+      }
+      .card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 15px;
+        margin-bottom: 12px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      }
+      .login-title {
+        text-align: center;
+        margin: 4px 0 18px;
+        font-size: 22px;
+        font-weight: 800;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #dbeafe;
+        color: #1d4ed8;
+        vertical-align: middle;
+      }
+      .balance-grid {
+        display: flex;
+        gap: 10px;
+      }
+      .balance-box {
+        flex: 1;
+        background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+        border: 1px solid #dbeafe;
+        border-radius: 12px;
+        padding: 12px 10px;
+        text-align: center;
+      }
+      .balance-name {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #4b5563;
+        margin-bottom: 4px;
+      }
+      .balance-amount {
+        font-size: 21px;
+        font-weight: 800;
+        color: #1d4ed8;
+        letter-spacing: -0.3px;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .input-group {
+        margin-bottom: 11px;
+      }
+      label {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 700;
+        margin-bottom: 5px;
+        color: #4b5563;
+      }
+      input, select {
+        width: 100%;
+        padding: 10px 12px;
+        font-size: 16px;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        background: #fff;
+        color: #111827;
+      }
+      input:focus, select:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      }
+      button {
+        width: 100%;
+        padding: 12px;
+        font-size: 15.5px;
+        font-weight: 700;
+        background-color: #2563eb;
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: transform 0.06s ease, opacity 0.15s ease;
+      }
+      button:active {
+        transform: scale(0.98);
+      }
+      button:disabled {
+        background-color: #93c5fd;
+        cursor: not-allowed;
+      }
+      /* 구분 세그먼트 토글 */
+      .seg-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        background: #f1f5f9;
+        padding: 4px;
+        border-radius: 11px;
+      }
+      .seg-btn {
+        padding: 9px 10px;
+        font-size: 14px;
+        font-weight: 700;
+        border-radius: 8px;
+        background: transparent;
+        color: #64748b;
+      }
+      .seg-btn.active-out {
+        background: #fff;
+        color: #dc2626;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      }
+      .seg-btn.active-in {
+        background: #fff;
+        color: #16a34a;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      }
+      /* 자주 쓰는 항목 & 빠른 금액 칩 */
+      .chip-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+      }
+      .chip-header label {
+        margin: 0;
+      }
+      .chip-manage-link {
+        width: auto;
+        padding: 2px 8px;
+        font-size: 11.5px;
+        font-weight: 600;
+        background: #f1f5f9;
+        color: #475569;
+        border-radius: 6px;
+      }
+      .chip-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+      .chip-btn {
+        width: auto;
+        padding: 6px 11px;
+        font-size: 13px;
+        font-weight: 600;
+        background: #f1f5f9;
+        color: #334155;
+        border-radius: 999px;
+        border: 1px solid #e2e8f0;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .chip-btn.selected {
+        background: #dbeafe;
+        color: #1d4ed8;
+        border-color: #93c5fd;
+      }
+      .chip-btn.add-chip {
+        background: #fff;
+        color: #2563eb;
+        border: 1px dashed #93c5fd;
+      }
+      .chip-del {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #ef4444;
+        color: #fff;
+        font-size: 11px;
+        line-height: 1;
+        margin-left: 2px;
+      }
+      .quick-amt-wrap {
+        display: flex;
+        gap: 6px;
+        margin-top: 6px;
+      }
+      .quick-amt-btn {
+        flex: 1;
+        padding: 6px 4px;
+        font-size: 12.5px;
+        font-weight: 600;
+        background: #f8fafc;
+        color: #334155;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+      }
+      .quick-amt-btn.reset {
+        flex: 0.7;
+        color: #64748b;
+      }
+      .list-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+        gap: 8px;
+      }
+      .list-header-left {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .list-header h3 {
+        margin: 0;
+        font-size: 15.5px;
+        font-weight: 800;
+      }
+      .list-summary {
+        font-size: 11.5px;
+        color: #64748b;
+        font-weight: 600;
+      }
+      .list-header select {
+        width: auto;
+        padding: 6px 10px;
+        font-size: 13px;
+      }
+      .record-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #f1f5f9;
+        gap: 8px;
+      }
+      .record-item:last-child {
+        border-bottom: none;
+      }
+      .record-title {
+        font-size: 14.5px;
+        font-weight: 600;
+        color: #111827;
+      }
+      .record-meta {
+        font-size: 12px;
+        color: #6b7280;
+        margin-top: 2px;
+      }
+      .amount-in {
+        font-size: 15px;
+        font-weight: 700;
+        color: #16a34a;
+        white-space: nowrap;
+      }
+      .amount-out {
+        font-size: 15px;
+        font-weight: 700;
+        color: #dc2626;
+        white-space: nowrap;
+      }
+      .empty-msg {
+        text-align: center;
+        color: #9ca3af;
+        font-size: 14px;
+        padding: 18px 0;
+      }
+      .error-text {
+        color: #dc2626;
+        font-size: 13px;
+        text-align: center;
+        margin-top: 8px;
+        min-height: 18px;
+      }
+      /* 모달 (배경 클릭 닫힘 없음 — 버튼으로만 닫힘) */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 1000;
+      }
+      .modal-card {
+        width: 100%;
+        max-width: 380px;
+        background: #fff;
+        border-radius: 16px;
+        padding: 18px;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22);
+      }
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+      }
+      .modal-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 800;
+      }
+      .modal-close-x {
+        width: auto;
+        padding: 4px 9px;
+        font-size: 16px;
+        line-height: 1;
+        background: #f1f5f9;
+        color: #475569;
+        border-radius: 8px;
+      }
+      .modal-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .btn-cancel {
+        background-color: #e5e7eb;
+        color: #374151;
+      }
+      /* 커스텀 토스트 알림 (브라우저 alert URL 노출 완전 제거) */
+      .toast-box {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%) translateY(16px);
+        background: #1e293b;
+        color: #fff;
+        padding: 11px 18px;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 600;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+        z-index: 2000;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        max-width: 90vw;
+        text-align: center;
+      }
+      .toast-box.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+      .toast-box.success {
+        background: #15803d;
+      }
+      .toast-box.error {
+        background: #b91c1c;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- 로그인 화면 -->
+      <div id="loginView" class="card">
+        <h2 class="login-title">우리집 용돈기입장</h2>
+        <div class="input-group">
+          <label for="loginName">이름 선택</label>
+          <select id="loginName">
+            <option value="은서">은서</option>
+            <option value="준서">준서</option>
+            <option value="엄마">엄마</option>
+            <option value="아빠">아빠</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="loginPw">비밀번호</label>
+          <input
+            type="password"
+            id="loginPw"
+            inputmode="numeric"
+            placeholder="비밀번호 4자리 입력"
+            onkeydown="if(event.key==='Enter'){ doLogin(); }"
+          />
+        </div>
+        <button type="button" id="loginBtn" onclick="doLogin()">로그인</button>
+        <div id="loginError" class="error-text"></div>
+      </div>
+
+      <!-- 메인 화면 (로그인 후) -->
+      <div id="appView" class="hidden">
+        <div class="top-bar">
+          <h2>
+            <span id="welcomeTitle">용돈기입장</span>
+            <span id="roleBadge" class="badge"></span>
+          </h2>
+          <div class="top-actions">
+            <button type="button" class="sub-btn" onclick="openPwModal()">비번변경</button>
+            <button type="button" class="logout-btn" onclick="doLogout()">로그아웃</button>
+          </div>
+        </div>
+
+        <!-- 잔액 요약 -->
+        <div class="card">
+          <div class="balance-grid" id="balanceGrid"></div>
+        </div>
+
+        <!-- 입력 폼 -->
+        <div class="card">
+          <form id="allowanceForm" onsubmit="return false;">
+            <div id="dateChildGrid" class="grid-2">
+              <div class="input-group">
+                <label for="date">날짜</label>
+                <input type="date" id="date" required />
+              </div>
+
+              <!-- 부모 전용: 대상 자녀 선택 -->
+              <div class="input-group hidden" id="targetChildGroup">
+                <label for="targetChild">대상 자녀</label>
+                <select id="targetChild">
+                  <option value="은서">은서</option>
+                  <option value="준서">준서</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label>구분</label>
+              <div class="seg-group">
+                <button type="button" id="segOutBtn" class="seg-btn active-out" onclick="setType('지출')">지출 (쓴 돈)</button>
+                <button type="button" id="segInBtn" class="seg-btn" onclick="setType('수입')">수입 (용돈)</button>
+              </div>
+              <input type="hidden" id="type" value="지출" />
+            </div>
+
+            <div class="input-group">
+              <div class="chip-header">
+                <label for="item">항목 (자주 쓰는 항목 선택 또는 입력)</label>
+                <button type="button" id="chipEditBtn" class="chip-manage-link" onclick="toggleChipEdit()">항목 편집</button>
+              </div>
+              <div id="quickItemChips" class="chip-wrap"></div>
+              <input type="text" id="item" placeholder="직접 입력하거나 위 항목을 누르세요" oninput="syncChipHighlight()" required />
+            </div>
+
+            <div class="input-group">
+              <label for="amount">금액 (원)</label>
+              <input type="number" id="amount" min="1" inputmode="numeric" placeholder="예: 3000" required />
+              <div class="quick-amt-wrap">
+                <button type="button" class="quick-amt-btn" onclick="addAmount(1000)">+1천</button>
+                <button type="button" class="quick-amt-btn" onclick="addAmount(5000)">+5천</button>
+                <button type="button" class="quick-amt-btn" onclick="addAmount(10000)">+1만</button>
+                <button type="button" class="quick-amt-btn reset" onclick="resetAmount()">지우기</button>
+              </div>
+            </div>
+
+            <button type="button" id="submitBtn" onclick="submitData()">기록하기</button>
+          </form>
+        </div>
+
+        <!-- 최근 내역 -->
+        <div class="card">
+          <div class="list-header">
+            <div class="list-header-left">
+              <h3 id="listTitle">최근 내역</h3>
+              <div id="listSummary" class="list-summary"></div>
+            </div>
+            <select id="filterChild" class="hidden" onchange="renderList()">
+              <option value="전체">전체 보기</option>
+              <option value="은서">은서만</option>
+              <option value="준서">준서만</option>
+            </select>
+          </div>
+          <div id="recordList"></div>
+        </div>
+      </div>
+
+      <!-- 비밀번호 변경 모달 (배경 클릭 닫힘 방지: 취소/X 버튼으로만 닫힘) -->
+      <div id="pwModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h3 class="modal-title">비밀번호 변경</h3>
+            <button type="button" class="modal-close-x" onclick="closePwModal()">✕</button>
+          </div>
+          <div class="input-group hidden" id="pwTargetGroup">
+            <label for="pwTargetName">변경할 계정</label>
+            <select id="pwTargetName"></select>
+          </div>
+          <div class="input-group">
+            <label for="pwCurrent">현재 로그인 비밀번호</label>
+            <input type="password" id="pwCurrent" inputmode="numeric" placeholder="현재 비밀번호 입력" />
+          </div>
+          <div class="input-group">
+            <label for="pwNew">새 비밀번호 (숫자 4자리)</label>
+            <input type="password" id="pwNew" inputmode="numeric" maxlength="4" placeholder="예: 1234" />
+          </div>
+          <div class="input-group">
+            <label for="pwConfirm">새 비밀번호 확인</label>
+            <input type="password" id="pwConfirm" inputmode="numeric" maxlength="4" placeholder="새 비밀번호 다시 입력" />
+          </div>
+          <div id="pwError" class="error-text"></div>
+          <div class="modal-actions">
+            <button type="button" class="btn-cancel" onclick="closePwModal()">취소</button>
+            <button type="button" id="pwSaveBtn" onclick="submitPwChange()">변경 저장</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 자주 쓰는 항목 추가 모달 (배경 클릭 닫힘 방지) -->
+      <div id="itemModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h3 class="modal-title">자주 쓰는 항목 추가</h3>
+            <button type="button" class="modal-close-x" onclick="closeItemModal()">✕</button>
+          </div>
+          <div class="input-group">
+            <label for="newItemType">구분</label>
+            <select id="newItemType">
+              <option value="지출">지출 항목</option>
+              <option value="수입">수입 항목</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="newItemLabel">항목 이름</label>
+            <input type="text" id="newItemLabel" maxlength="20" placeholder="예: 아이스크림, 준비물, 세뱃돈" onkeydown="if(event.key==='Enter'){ submitAddQuickItem(); }" />
+          </div>
+          <div id="itemModalError" class="error-text"></div>
+          <div class="modal-actions">
+            <button type="button" class="btn-cancel" onclick="closeItemModal()">취소</button>
+            <button type="button" id="itemSaveBtn" onclick="submitAddQuickItem()">추가하기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 커스텀 토스트 알림 -->
+    <div id="toastBox" class="toast-box"></div>
+
+    <script>
+      var currentUser = null; // { name, pw, role }
+      var allRecords = [];
+      var quickItems = {
+        '지출': ['간식', '편의점', '문구류', '장난감', '친구선물', '교통비'],
+        '수입': ['용돈', '심부름', '칭찬보너스', '용돈지급']
+      };
+      var isChipEditMode = false;
+      var toastTimer = null;
+      var STORAGE_KEY = 'allowance_login_v1';
+      var GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzo8jB3xR9tDnb5OCwO88PqgqUyHPliAXj-qpn7MnIdAZJhKtC8M-b6FoiGri2Gwvk3/exec';
+      function callGasApi(action, dataObj, onSuccess, onFailure) {
+        fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign({ action: action }, dataObj || {}))
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (res) { if (onSuccess) onSuccess(res); })
+          .catch(function (err) { if (onFailure) onFailure(err); });
+      }
+
+      function showToast(msg, kind) {
+        var box = document.getElementById('toastBox');
+        box.textContent = msg;
+        box.className = 'toast-box show' + (kind ? ' ' + kind : '');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          box.className = 'toast-box';
+        }, 2500);
+      }
+
+      function getTodayString() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, '0');
+        var d = String(now.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function setType(val) {
+        var typeInput = document.getElementById('type');
+        typeInput.value = val;
+        var outBtn = document.getElementById('segOutBtn');
+        var inBtn = document.getElementById('segInBtn');
+        if (val === '수입') {
+          outBtn.className = 'seg-btn';
+          inBtn.className = 'seg-btn active-in';
+        } else {
+          outBtn.className = 'seg-btn active-out';
+          inBtn.className = 'seg-btn';
+        }
+        renderQuickItemChips();
+      }
+
+      function renderQuickItemChips() {
+        var typeVal = document.getElementById('type').value || '지출';
+        var list = (quickItems && quickItems[typeVal]) ? quickItems[typeVal] : [];
+        var wrap = document.getElementById('quickItemChips');
+        var curItem = document.getElementById('item').value.trim();
+
+        var html = list.map(function (label) {
+          var safe = escapeHtml(label);
+          var selClass = (!isChipEditMode && curItem === label) ? ' selected' : '';
+          var delBadge = isChipEditMode ? '<span class="chip-del">×</span>' : '';
+          return '<button type="button" class="chip-btn' + selClass + '" data-label="' + safe + '" onclick="onChipClick(this)">' + safe + delBadge + '</button>';
+        }).join('');
+
+        html += '<button type="button" class="chip-btn add-chip" onclick="openItemModal()">+ 추가</button>';
+        wrap.innerHTML = html;
+      }
+
+      function onChipClick(btn) {
+        var label = btn.getAttribute('data-label') || '';
+        if (isChipEditMode) {
+          removeQuickItem(label);
+          return;
+        }
+        document.getElementById('item').value = label;
+        syncChipHighlight();
+        var amtEl = document.getElementById('amount');
+        if (!amtEl.value) amtEl.focus();
+      }
+
+      function syncChipHighlight() {
+        if (isChipEditMode) return;
+        var cur = document.getElementById('item').value.trim();
+        var btns = document.querySelectorAll('#quickItemChips .chip-btn[data-label]');
+        for (var i = 0; i < btns.length; i++) {
+          var l = btns[i].getAttribute('data-label');
+          if (l === cur) {
+            btns[i].classList.add('selected');
+          } else {
+            btns[i].classList.remove('selected');
+          }
+        }
+      }
+
+      function toggleChipEdit() {
+        isChipEditMode = !isChipEditMode;
+        var btn = document.getElementById('chipEditBtn');
+        btn.textContent = isChipEditMode ? '편집 완료' : '항목 편집';
+        renderQuickItemChips();
+      }
+
+      function openItemModal() {
+        document.getElementById('newItemType').value = document.getElementById('type').value || '지출';
+        document.getElementById('newItemLabel').value = '';
+        document.getElementById('itemModalError').textContent = '';
+        document.getElementById('itemModal').classList.remove('hidden');
+        setTimeout(function () {
+          document.getElementById('newItemLabel').focus();
+        }, 50);
+      }
+
+      function closeItemModal() {
+        document.getElementById('itemModal').classList.add('hidden');
+      }
+
+      function submitAddQuickItem() {
+        if (!currentUser) return;
+        var t = document.getElementById('newItemType').value;
+        var label = document.getElementById('newItemLabel').value.trim();
+        var errEl = document.getElementById('itemModalError');
+        errEl.textContent = '';
+
+        if (!label) {
+          errEl.textContent = '추가할 항목 이름을 입력해 주세요.';
+          return;
+        }
+
+        var btn = document.getElementById('itemSaveBtn');
+        btn.disabled = true;
+        btn.textContent = '저장 중...';
+
+        callGasApi('saveQuickItems', { payload: {
+            loginName: currentUser.name,
+            loginPw: currentUser.pw,
+            type: t,
+            action: 'add',
+            label: label
+          } }, function (res) {
+            btn.disabled = false;
+            btn.textContent = '추가하기';
+            if (!res || !res.ok) {
+              errEl.textContent = (res && res.message) ? res.message : '항목 추가에 실패했습니다.';
+              return;
+            }
+            if (res.quickItems) quickItems = res.quickItems;
+            setType(t);
+            document.getElementById('item').value = label;
+            syncChipHighlight();
+            closeItemModal();
+            showToast('자주 쓰는 항목이 추가되었습니다.', 'success');
+          }, function (err) {
+            btn.disabled = false;
+            btn.textContent = '추가하기';
+            errEl.textContent = '오류가 발생했습니다: ' + (err && err.message ? err.message : String(err));
+          });
+      }
+
+      function removeQuickItem(label) {
+        if (!currentUser || !label) return;
+        var t = document.getElementById('type').value || '지출';
+        callGasApi('saveQuickItems', { payload: {
+            loginName: currentUser.name,
+            loginPw: currentUser.pw,
+            type: t,
+            action: 'remove',
+            label: label
+          } }, function (res) {
+            if (!res || !res.ok) {
+              showToast((res && res.message) ? res.message : '삭제에 실패했습니다.', 'error');
+              return;
+            }
+            if (res.quickItems) quickItems = res.quickItems;
+            renderQuickItemChips();
+            showToast('항목이 삭제되었습니다.', 'success');
+          }, function () {
+            showToast('항목 삭제 중 오류가 발생했습니다.', 'error');
+          });
+      }
+
+      function addAmount(delta) {
+        var el = document.getElementById('amount');
+        var cur = Number(el.value) || 0;
+        el.value = cur + delta;
+      }
+
+      function resetAmount() {
+        document.getElementById('amount').value = '';
+      }
+
+      function doLogin(savedName, savedPw) {
+        var name = savedName || document.getElementById('loginName').value;
+        var pw = (typeof savedPw === 'string') ? savedPw : document.getElementById('loginPw').value.trim();
+        var errEl = document.getElementById('loginError');
+        errEl.textContent = '';
+
+        if (!pw) {
+          errEl.textContent = '비밀번호를 입력해 주세요.';
+          return;
+        }
+
+        var btn = document.getElementById('loginBtn');
+        btn.disabled = true;
+        btn.textContent = '확인 중...';
+
+        callGasApi('loginAndGetData', { name: name, pw: pw }, function (res) {
+            btn.disabled = false;
+            btn.textContent = '로그인';
+
+            if (!res || !res.ok) {
+              errEl.textContent = (res && res.message) ? res.message : '로그인에 실패했습니다.';
+              localStorage.removeItem(STORAGE_KEY);
+              return;
+            }
+
+            currentUser = {
+              name: res.user.name,
+              pw: pw,
+              role: res.user.role
+            };
+
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify({ name: name, pw: pw }));
+            } catch (e) {}
+
+            document.getElementById('loginPw').value = '';
+            showApp(res);
+          }, function (err) {
+            btn.disabled = false;
+            btn.textContent = '로그인';
+            errEl.textContent = '오류가 발생했습니다: ' + (err && err.message ? err.message : String(err));
+          });
+      }
+
+      function doLogout() {
+        currentUser = null;
+        allRecords = [];
+        isChipEditMode = false;
+        localStorage.removeItem(STORAGE_KEY);
+        document.getElementById('appView').classList.add('hidden');
+        document.getElementById('loginView').classList.remove('hidden');
+        document.getElementById('loginError').textContent = '';
+      }
+
+      function showApp(res) {
+        document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('appView').classList.remove('hidden');
+
+        var isAdmin = currentUser.role === '관리자';
+        document.getElementById('welcomeTitle').textContent = currentUser.name + ' 용돈기입장';
+        document.getElementById('roleBadge').textContent = isAdmin ? '부모' : '내 지갑';
+
+        var dateChildGrid = document.getElementById('dateChildGrid');
+        var targetGroup = document.getElementById('targetChildGroup');
+        var filterChild = document.getElementById('filterChild');
+        var submitBtn = document.getElementById('submitBtn');
+
+        if (isAdmin) {
+          dateChildGrid.className = 'grid-2';
+          targetGroup.classList.remove('hidden');
+          filterChild.classList.remove('hidden');
+          setType('수입');
+          submitBtn.textContent = '용돈 지급 / 내역 기록';
+          document.getElementById('listTitle').textContent = '자녀 최근 내역';
+        } else {
+          dateChildGrid.className = '';
+          targetGroup.classList.add('hidden');
+          filterChild.classList.add('hidden');
+          setType('지출');
+          submitBtn.textContent = '기록하기';
+          document.getElementById('listTitle').textContent = '내 최근 내역';
+        }
+
+        document.getElementById('date').value = getTodayString();
+        renderDashboard(res);
+      }
+
+      function renderDashboard(res) {
+        if (res.quickItems) {
+          quickItems = res.quickItems;
+          renderQuickItemChips();
+        }
+        allRecords = res.recent || [];
+
+        var balances = res.balances || {};
+        var names = Object.keys(balances);
+        var grid = document.getElementById('balanceGrid');
+        grid.innerHTML = names.map(function (name) {
+          var amt = Number(balances[name] || 0).toLocaleString();
+          return (
+            '<div class="balance-box">' +
+              '<div class="balance-name">' + escapeHtml(name) + ' 잔액</div>' +
+              '<div class="balance-amount">' + amt + '원</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        renderList();
+      }
+
+      function renderList() {
+        var listEl = document.getElementById('recordList');
+        var sumEl = document.getElementById('listSummary');
+        var isAdmin = currentUser && currentUser.role === '관리자';
+        var filter = isAdmin ? document.getElementById('filterChild').value : '전체';
+
+        var filtered = allRecords.filter(function (r) {
+          if (filter === '전체') return true;
+          return r.child === filter;
+        });
+
+        var totalIn = 0;
+        var totalOut = 0;
+        filtered.forEach(function (r) {
+          if (r.type === '수입') totalIn += Number(r.amount || 0);
+          else totalOut += Number(r.amount || 0);
+        });
+        sumEl.textContent = '조회 합계: 수입 +' + totalIn.toLocaleString() + '원 / 지출 -' + totalOut.toLocaleString() + '원';
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<div class="empty-msg">아직 기록된 내역이 없습니다.</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(function (r) {
+          var isIncome = r.type === '수입';
+          var sign = isIncome ? '+' : '-';
+          var amtClass = isIncome ? 'amount-in' : 'amount-out';
+          var amtStr = sign + Number(r.amount || 0).toLocaleString() + '원';
+
+          var metaParts = [escapeHtml(r.date)];
+          if (isAdmin) {
+            metaParts.push(escapeHtml(r.child));
+          }
+          if (r.enteredBy && r.enteredBy !== r.child) {
+            metaParts.push('입력: ' + escapeHtml(r.enteredBy));
+          }
+
+          return (
+            '<div class="record-item">' +
+              '<div>' +
+                '<div class="record-title">' + escapeHtml(r.item) + '</div>' +
+                '<div class="record-meta">' + metaParts.join(' · ') + '</div>' +
+              '</div>' +
+              '<div class="' + amtClass + '">' + amtStr + '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function submitData() {
+        if (!currentUser) return;
+
+        var isAdmin = currentUser.role === '관리자';
+        var dateVal = document.getElementById('date').value;
+        var childVal = isAdmin ? document.getElementById('targetChild').value : currentUser.name;
+        var typeVal = document.getElementById('type').value;
+        var itemVal = document.getElementById('item').value.trim();
+        var amountVal = Number(document.getElementById('amount').value);
+
+        if (!dateVal || !itemVal || !amountVal || amountVal <= 0) {
+          showToast('날짜, 항목, 금액(1원 이상)을 입력해 주세요.', 'error');
+          return;
+        }
+
+        var btn = document.getElementById('submitBtn');
+        var originalText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '저장 중...';
+
+        var payload = {
+          loginName: currentUser.name,
+          loginPw: currentUser.pw,
+          date: dateVal,
+          child: childVal,
+          type: typeVal,
+          item: itemVal,
+          amount: amountVal
+        };
+
+        callGasApi('appendData', { payload: payload }, function (res) {
+            btn.disabled = false;
+            btn.textContent = originalText;
+
+            if (!res || !res.ok) {
+              showToast((res && res.message) ? res.message : '저장에 실패했습니다.', 'error');
+              return;
+            }
+
+            document.getElementById('item').value = '';
+            document.getElementById('amount').value = '';
+            syncChipHighlight();
+            renderDashboard(res);
+            showToast('저장 완료되었습니다.', 'success');
+          }, function (err) {
+            btn.disabled = false;
+            btn.textContent = originalText;
+            showToast('오류가 발생했습니다: ' + (err && err.message ? err.message : String(err)), 'error');
+          });
+      }
+
+      function openPwModal() {
+        if (!currentUser) return;
+        var isAdmin = currentUser.role === '관리자';
+        var targetGroup = document.getElementById('pwTargetGroup');
+        var targetSel = document.getElementById('pwTargetName');
+        targetSel.innerHTML = '';
+
+        if (isAdmin) {
+          targetGroup.classList.remove('hidden');
+          var opts = [currentUser.name, '은서', '준서'];
+          opts.forEach(function (n) {
+            var opt = document.createElement('option');
+            opt.value = n;
+            opt.textContent = (n === currentUser.name) ? (n + ' (본인)') : n;
+            targetSel.appendChild(opt);
+          });
+        } else {
+          targetGroup.classList.add('hidden');
+        }
+
+        document.getElementById('pwCurrent').value = '';
+        document.getElementById('pwNew').value = '';
+        document.getElementById('pwConfirm').value = '';
+        document.getElementById('pwError').textContent = '';
+        document.getElementById('pwModal').classList.remove('hidden');
+      }
+
+      function closePwModal() {
+        document.getElementById('pwModal').classList.add('hidden');
+      }
+
+      function submitPwChange() {
+        if (!currentUser) return;
+        var isAdmin = currentUser.role === '관리자';
+        var targetName = isAdmin ? document.getElementById('pwTargetName').value : currentUser.name;
+        var curPw = document.getElementById('pwCurrent').value.trim();
+        var newPw = document.getElementById('pwNew').value.trim();
+        var confirmPw = document.getElementById('pwConfirm').value.trim();
+        var errEl = document.getElementById('pwError');
+        errEl.textContent = '';
+
+        if (!curPw) {
+          errEl.textContent = '현재 로그인 비밀번호를 입력해 주세요.';
+          return;
+        }
+        if (!/^\d{4}$/.test(newPw)) {
+          errEl.textContent = '새 비밀번호는 숫자 4자리로 입력해 주세요.';
+          return;
+        }
+        if (newPw !== confirmPw) {
+          errEl.textContent = '새 비밀번호 확인이 일치하지 않습니다.';
+          return;
+        }
+
+        var btn = document.getElementById('pwSaveBtn');
+        btn.disabled = true;
+        btn.textContent = '변경 중...';
+
+        callGasApi('changePassword', { payload: {
+            loginName: currentUser.name,
+            loginPw: currentUser.pw,
+            targetName: targetName,
+            newPw: newPw
+          } }, function (res) {
+            btn.disabled = false;
+            btn.textContent = '변경 저장';
+
+            if (!res || !res.ok) {
+              errEl.textContent = (res && res.message) ? res.message : '비밀번호 변경에 실패했습니다.';
+              return;
+            }
+
+            if (res.isSelf) {
+              currentUser.pw = newPw;
+              try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ name: currentUser.name, pw: newPw }));
+              } catch (e) {}
+            }
+            closePwModal();
+            showToast(res.targetName + ' 비밀번호가 변경되었습니다.', 'success');
+          }, function (err) {
+            btn.disabled = false;
+            btn.textContent = '변경 저장';
+            errEl.textContent = '오류가 발생했습니다: ' + (err && err.message ? err.message : String(err));
+          });
+      }
+
+      window.onload = function () {
+        try {
+          var saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            var parsed = JSON.parse(saved);
+            if (parsed && parsed.name && parsed.pw) {
+              document.getElementById('loginName').value = parsed.name;
+              doLogin(parsed.name, parsed.pw);
+            }
+          }
+        } catch (e) {}
+      };
+    </script>
+  </body>
+</html>
