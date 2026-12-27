@@ -547,12 +547,24 @@
         </div>
       </div>
 
-      <!-- 부모 전용 수정·삭제 이력 모달 (배경 클릭 닫힘 방지) -->
+      <!-- 부모 전용 수정·삭제·입출금 감사 이력 모달 (배경 클릭 닫힘 방지) -->
       <div id="historyModal" class="modal-backdrop hidden">
-        <div class="modal-card" style="max-height: 82vh; display: flex; flex-direction: column;">
+        <div class="modal-card" style="max-width: 440px; max-height: 86vh; display: flex; flex-direction: column;">
           <div class="modal-header">
-            <h3 class="modal-title">수정 · 삭제 이력</h3>
+            <h3 class="modal-title">전체 변동 · 감사 이력</h3>
             <button type="button" class="modal-close-x" onclick="closeHistoryModal()">✕</button>
+          </div>
+          <div id="historyChildStats" style="margin-bottom: 10px;"></div>
+          <div class="grid-2" style="margin-bottom: 10px;">
+            <select id="historyFilterChild" onchange="renderHistoryList()" style="padding: 7px 10px; font-size: 13px;">
+              <option value="전체">전체 자녀</option>
+              <option value="은서">은서만</option>
+              <option value="준서">준서만</option>
+            </select>
+            <select id="historyFilterAction" onchange="renderHistoryList()" style="padding: 7px 10px; font-size: 13px;">
+              <option value="전체">전체 과정 (등록 포함)</option>
+              <option value="변경만">수정 · 삭제만 보기</option>
+            </select>
           </div>
           <div id="historyList" style="overflow-y: auto; flex: 1; padding-right: 2px;"></div>
         </div>
@@ -672,6 +684,7 @@
       var STORAGE_KEY = 'allowance_login_v1';
       var GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzo8jB3xR9tDnb5OCwO88PqgqUyHPliAXj-qpn7MnIdAZJhKtC8M-b6FoiGri2Gwvk3/exec';
       var historyLogs = [];
+      var childStatsMap = {};
 
       function callApi(action, dataObj, onSuccess, onFailure) {
         if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -976,6 +989,7 @@
         }
         allRecords = res.recent || [];
         historyLogs = Array.isArray(res.history) ? res.history : [];
+        childStatsMap = res.childStats || {};
 
         var balances = res.balances || {};
         var names = Object.keys(balances);
@@ -1231,28 +1245,80 @@
 
       function openHistoryModal() {
         if (!currentUser || currentUser.role !== '관리자') return;
-        var el = document.getElementById('historyList');
-        if (!historyLogs || historyLogs.length === 0) {
-          el.innerHTML = '<div class="empty-msg">아직 수정·삭제된 이력이 없습니다.</div>';
-        } else {
-          el.innerHTML = historyLogs.map(function (h) {
-            var isDel = h.action === '삭제';
-            var tagStyle = isDel
-              ? 'background:#fee2e2;color:#b91c1c;'
-              : 'background:#fef3c7;color:#92400e;';
-            return (
-              '<div style="padding:10px 0;border-bottom:1px solid #f1f5f9;">' +
-                '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
-                  '<span><span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;' + tagStyle + '">' + escapeHtml(h.action) + '</span> <strong>' + escapeHtml(h.child) + '</strong></span>' +
-                  '<span style="font-size:11.5px;color:#6b7280;">' + escapeHtml(h.time) + ' · ' + escapeHtml(h.actor) + '</span>' +
-                '</div>' +
-                '<div style="font-size:12.5px;color:#6b7280;">이전: ' + escapeHtml(h.before) + '</div>' +
-                (isDel ? '' : '<div style="font-size:12.5px;color:#1d4ed8;font-weight:600;margin-top:2px;">변경: ' + escapeHtml(h.after) + '</div>') +
-              '</div>'
-            );
-          }).join('');
-        }
+        renderHistoryStats();
+        renderHistoryList();
         document.getElementById('historyModal').classList.remove('hidden');
+      }
+
+      function renderHistoryStats() {
+        var box = document.getElementById('historyChildStats');
+        var names = Object.keys(childStatsMap || {});
+        if (names.length === 0) {
+          box.innerHTML = '';
+          return;
+        }
+        box.innerHTML = '<div class="grid-2">' + names.map(function (n) {
+          var s = childStatsMap[n] || {};
+          var pNet = Number(s.parentIn || 0) - Number(s.parentOut || 0);
+          var cIn = Number(s.childIn || 0);
+          var cOut = Number(s.childOut || 0);
+          var cCnt = Number(s.childCount || 0);
+          return (
+            '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;font-size:12px;">' +
+              '<div style="font-weight:800;color:#1e293b;margin-bottom:3px;">' + escapeHtml(n) + ' 기록 현황</div>' +
+              '<div style="color:#475569;">부모 입력: <strong style="color:#16a34a;">' + (pNet >= 0 ? '+' : '') + pNet.toLocaleString() + '원</strong></div>' +
+              '<div style="color:#475569;">아이 기록(' + cCnt + '건): <strong style="color:#dc2626;">-' + cOut.toLocaleString() + '원</strong>' + (cIn > 0 ? ' / +' + cIn.toLocaleString() + '원' : '') + '</div>' +
+            '</div>'
+          );
+        }).join('') + '</div>';
+      }
+
+      function renderHistoryList() {
+        var el = document.getElementById('historyList');
+        var fChild = document.getElementById('historyFilterChild').value;
+        var fAct = document.getElementById('historyFilterAction').value;
+
+        var filtered = (historyLogs || []).filter(function (h) {
+          if (fChild !== '전체' && h.child !== fChild) return false;
+          if (fAct === '변경만' && h.action !== '수정' && h.action !== '삭제') return false;
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          el.innerHTML = '<div class="empty-msg">해당 조건의 이력이 없습니다.</div>';
+          return;
+        }
+
+        el.innerHTML = filtered.map(function (h) {
+          var isDel = h.action === '삭제';
+          var isAdd = h.action === '등록';
+          var tagStyle = isDel
+            ? 'background:#fee2e2;color:#b91c1c;'
+            : (isAdd ? 'background:#dcfce7;color:#15803d;' : 'background:#fef3c7;color:#92400e;');
+
+          var deltaHtml = '';
+          if (h.delta !== null && typeof h.delta !== 'undefined') {
+            var dNum = Number(h.delta);
+            var dColor = dNum >= 0 ? '#16a34a' : '#dc2626';
+            var dStr = (dNum >= 0 ? '+' : '') + dNum.toLocaleString() + '원';
+            var balStr = (h.balanceAfter !== null && typeof h.balanceAfter !== 'undefined')
+              ? ' · 변경후 잔액 ' + Number(h.balanceAfter).toLocaleString() + '원'
+              : '';
+            deltaHtml = '<div style="font-size:12px;margin-top:3px;color:#475569;">금액변동: <strong style="color:' + dColor + ';">' + dStr + '</strong>' + balStr + '</div>';
+          }
+
+          return (
+            '<div style="padding:10px 0;border-bottom:1px solid #f1f5f9;">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px;">' +
+                '<span><span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;' + tagStyle + '">' + escapeHtml(h.action) + '</span> <strong>' + escapeHtml(h.child) + '</strong></span>' +
+                '<span style="font-size:11.5px;color:#6b7280;">' + escapeHtml(h.time) + ' · ' + escapeHtml(h.actor) + '</span>' +
+              '</div>' +
+              (h.before && h.before !== '-' ? '<div style="font-size:12px;color:#6b7280;">이전: ' + escapeHtml(h.before) + '</div>' : '') +
+              (h.after && h.after !== '-' ? '<div style="font-size:12.5px;color:#1d4ed8;font-weight:600;margin-top:2px;">내용: ' + escapeHtml(h.after) + '</div>' : '') +
+              deltaHtml +
+            '</div>'
+          );
+        }).join('');
       }
 
       function closeHistoryModal() {
