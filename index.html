@@ -1254,30 +1254,35 @@
         btn.disabled = true;
         btn.textContent = '변경 중...';
 
-        google.script.run
-          .withSuccessHandler(function (res) {
-            btn.disabled = false;
-            btn.textContent = '변경 저장';
+        callGasApi('changePassword', {
+          payload: {
+            loginName: currentUser.name,
+            loginPw: currentUser.pw,
+            targetName: targetName,
+            newPw: newPw
+          }
+        }, function (res) {
+          btn.disabled = false;
+          btn.textContent = '변경 저장';
 
-            if (!res || !res.ok) {
-              errEl.textContent = (res && res.message) ? res.message : '비밀번호 변경에 실패했습니다.';
-              return;
-            }
+          if (!res || !res.ok) {
+            errEl.textContent = (res && res.message) ? res.message : '비밀번호 변경에 실패했습니다.';
+            return;
+          }
 
-            if (res.isSelf) {
-              currentUser.pw = newPw;
-              try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({ name: currentUser.name, pw: newPw }));
-              } catch (e) {}
-            }
-            closePwModal();
-            showToast(res.targetName + ' 비밀번호가 변경되었습니다.', 'success');
-          })
-          .withFailureHandler(function (err) {
-            btn.disabled = false;
-            btn.textContent = '변경 저장';
-            errEl.textContent = '오류가 발생했습니다: ' + (err && err.message ? err.message : String(err));
-          });
+          if (res.isSelf) {
+            currentUser.pw = newPw;
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify({ name: currentUser.name, pw: newPw }));
+            } catch (e) {}
+          }
+          closePwModal();
+          showToast(res.targetName + ' 비밀번호가 변경되었습니다.', 'success');
+        }, function (err) {
+          btn.disabled = false;
+          btn.textContent = '변경 저장';
+          errEl.textContent = '오류가 발생했습니다: ' + (err && err.message ? err.message : String(err));
+        });
       }
 
       window.onload = function () {
