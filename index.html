@@ -83,24 +83,28 @@
         color: #1d4ed8;
       }
 
-      /* 메인 3탭 네비게이션 (기록 | 달력 | 통계) */
+      /* 메인 탭 네비게이션 (자녀 3탭 / 부모 4탭) */
       .nav-tabs {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 6px;
+        gap: 5px;
         background: #f1ede4;
         padding: 4px;
         border-radius: 13px;
         margin-bottom: 12px;
       }
+      .nav-tabs.cols-4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
       .nav-tab {
-        padding: 9px 6px;
-        font-size: 13.5px;
+        padding: 9px 4px;
+        font-size: 13px;
         font-weight: 700;
         border-radius: 10px;
         background: transparent;
         color: #6b7280;
         border: none;
+        white-space: nowrap;
       }
       .nav-tab.active {
         background: #fff;
@@ -357,32 +361,73 @@
       .list-summary { font-size: 11.5px; font-weight: 700; margin-top: 2px; color: #6b7280; }
       .list-header select { width: auto; padding: 5px 9px; font-size: 12.5px; }
 
+      /* 날짜별 그룹 헤더 & 가독성 높은 내역 행 */
+      .date-group-hdr {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 4px 5px;
+        margin-top: 6px;
+        border-bottom: 1.5px solid #ede8dc;
+        font-size: 12px;
+        font-weight: 800;
+        color: #4b5563;
+      }
+      .date-group-hdr:first-child { margin-top: 0; }
+      .date-group-sub {
+        font-size: 11.5px;
+        font-weight: 700;
+        display: flex;
+        gap: 6px;
+      }
+
       .record-item {
-        padding: 9px 8px 9px 10px;
+        padding: 11px 8px;
         border-bottom: 1px solid var(--line);
         cursor: pointer;
-        border-left: 3px solid transparent;
-        border-radius: 4px;
-        margin-bottom: 2px;
+        border-radius: 10px;
+        transition: background 0.12s ease;
       }
-      .record-item.type-in { border-left-color: var(--in); background: rgba(220, 252, 231, 0.22); }
-      .record-item.type-out { border-left-color: var(--out); }
+      .record-item.type-in { background: rgba(220, 252, 231, 0.2); }
+      .record-item.type-out { background: #fff; }
       .record-item:last-child { border-bottom: none; }
       .record-item:active { background: #f5f2eb; }
       .record-main {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 8px;
+        gap: 10px;
       }
+      .record-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        flex: 1;
+      }
+      .type-dot {
+        width: 34px;
+        height: 34px;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 800;
+        flex-shrink: 0;
+      }
+      .type-dot.in { background: var(--in-bg); color: var(--in); }
+      .type-dot.out { background: var(--out-bg); color: var(--out); }
+      .record-info { min-width: 0; flex: 1; }
       .record-title {
-        font-size: 14.5px;
+        font-size: 15px;
         font-weight: 700;
         color: #111827;
         display: flex;
         align-items: center;
-        gap: 4px;
+        gap: 5px;
         flex-wrap: wrap;
+        line-height: 1.3;
       }
       .tag-pill {
         display: inline-block;
@@ -396,17 +441,18 @@
       .tag-edit { background: #fef3c7; color: #92400e; }
       .tag-photo { background: #e0e7ff; color: #3730a3; }
 
-      .record-meta { font-size: 11.5px; color: #6b7280; margin-top: 2px; }
-      .amount-in { font-size: 15px; font-weight: 800; color: var(--in); white-space: nowrap; }
-      .amount-out { font-size: 15px; font-weight: 800; color: var(--out); white-space: nowrap; }
+      .record-meta { font-size: 12px; color: #6b7280; margin-top: 3px; }
+      .amount-in { font-size: 16px; font-weight: 800; color: var(--in); white-space: nowrap; letter-spacing: -0.3px; }
+      .amount-out { font-size: 16px; font-weight: 800; color: var(--out); white-space: nowrap; letter-spacing: -0.3px; }
 
       /* 부모 메인 화면 인라인 수정 비교 박스 */
       .inline-diff-box {
-        margin-top: 6px;
-        padding: 6px 8px;
+        margin-top: 8px;
+        margin-left: 44px;
+        padding: 7px 9px;
         background: #fffbeb;
         border: 1px solid #fde68a;
-        border-radius: 8px;
+        border-radius: 9px;
         font-size: 11.5px;
         color: #78350f;
         line-height: 1.45;
@@ -699,17 +745,17 @@
             <span id="roleBadge" class="badge"></span>
           </h2>
           <div class="top-actions">
-            <button type="button" id="historyBtn" class="pill-btn amber hidden" onclick="openHistoryModal()">이력</button>
             <button type="button" class="pill-btn blue" onclick="openPwModal()">비번</button>
             <button type="button" class="pill-btn" onclick="doLogout()">로그아웃</button>
           </div>
         </div>
 
-        <!-- 3탭 네비게이션 -->
-        <div class="nav-tabs">
+        <!-- 탭 네비게이션 (자녀 3탭 / 부모 4탭) -->
+        <div id="navTabs" class="nav-tabs">
           <button type="button" id="tabBtnRecord" class="nav-tab active" onclick="switchTab('record')">✏️ 기록</button>
           <button type="button" id="tabBtnCalendar" class="nav-tab" onclick="switchTab('calendar')">📅 달력</button>
           <button type="button" id="tabBtnStats" class="nav-tab" onclick="switchTab('stats')">📊 통계</button>
+          <button type="button" id="tabBtnHistory" class="nav-tab hidden" onclick="switchTab('history')">📋 이력</button>
         </div>
 
         <!-- ========== 탭 1: 기록 ========== -->
@@ -871,28 +917,28 @@
             <div id="statCategoryList"></div>
           </div>
         </div>
-      </div>
 
-      <!-- 부모 전용 전체 변동·감사 이력 모달 -->
-      <div id="historyModal" class="modal-backdrop hidden">
-        <div class="modal-card" style="max-width:440px;max-height:86vh;display:flex;flex-direction:column;">
-          <div class="modal-header">
-            <h3 class="modal-title">전체 변동 · 감사 이력</h3>
-            <button type="button" class="modal-close-x" onclick="closeHistoryModal()">✕</button>
+        <!-- ========== 탭 4: 이력 (부모 전용) ========== -->
+        <div id="tabHistory" class="hidden">
+          <div class="card">
+            <div style="font-size:15px;font-weight:800;margin-bottom:10px;">자녀별 기록 현황 (부모 vs 아이 직접 기록)</div>
+            <div id="historyChildStats"></div>
           </div>
-          <div id="historyChildStats" style="margin-bottom:10px;"></div>
-          <div class="grid-2" style="margin-bottom:10px;">
-            <select id="historyFilterChild" onchange="renderHistoryList()" style="padding:7px 10px;font-size:13px;">
-              <option value="전체">전체 자녀</option>
-              <option value="은서">은서만</option>
-              <option value="준서">준서만</option>
-            </select>
-            <select id="historyFilterAction" onchange="renderHistoryList()" style="padding:7px 10px;font-size:13px;">
-              <option value="전체">전체 과정 (등록 포함)</option>
-              <option value="변경만">수정 · 삭제만 보기</option>
-            </select>
+          <div class="card">
+            <div style="font-size:15px;font-weight:800;margin-bottom:8px;">전체 변동 · 감사 이력</div>
+            <div class="grid-2" style="margin-bottom:10px;">
+              <select id="historyFilterChild" onchange="renderHistoryList()" style="padding:7px 10px;font-size:13px;">
+                <option value="전체">전체 자녀</option>
+                <option value="은서">은서만</option>
+                <option value="준서">준서만</option>
+              </select>
+              <select id="historyFilterAction" onchange="renderHistoryList()" style="padding:7px 10px;font-size:13px;">
+                <option value="전체">전체 과정 (등록 포함)</option>
+                <option value="변경만">수정 · 삭제만 보기</option>
+              </select>
+            </div>
+            <div id="historyList"></div>
           </div>
-          <div id="historyList" style="overflow-y:auto;flex:1;padding-right:2px;"></div>
         </div>
       </div>
 
@@ -1168,28 +1214,97 @@
         document.getElementById('editPhotoStatus').textContent = '사진 삭제 예정';
       }
 
+      var backExitReady = false;
+      var backExitTimer = null;
+
+      function pushAppHistoryState(tag) {
+        try {
+          window.history.pushState({ appGuard: true, tag: tag || 'app' }, '');
+        } catch (e) {}
+      }
+
+      function setupBackGuard() {
+        try {
+          window.history.replaceState({ appRoot: true }, '');
+          pushAppHistoryState('root');
+        } catch (e) {}
+      }
+
+      window.addEventListener('popstate', function () {
+        if (!currentUser) return;
+
+        // 1) 열려있는 모달이 있으면 최상단 모달만 닫기
+        var modals = [
+          { id: 'photoViewerModal', close: closePhotoViewer },
+          { id: 'itemModal', close: closeItemModal },
+          { id: 'pwModal', close: closePwModal },
+          { id: 'editModal', close: closeEditModal }
+        ];
+        for (var i = 0; i < modals.length; i++) {
+          var el = document.getElementById(modals[i].id);
+          if (el && !el.classList.contains('hidden')) {
+            modals[i].close(true);
+            pushAppHistoryState('modal-closed');
+            return;
+          }
+        }
+
+        // 2) 기록 탭이 아니면 기록 탭으로 복귀
+        if (activeTab !== 'record') {
+          switchTab('record', true);
+          pushAppHistoryState('tab-record');
+          return;
+        }
+
+        // 3) 기록 메인 화면에서는 2초 내 2번 눌러야 종료
+        if (!backExitReady) {
+          backExitReady = true;
+          showToast('한 번 더 뒤로가기 하면 종료됩니다.', '');
+          pushAppHistoryState('exit-guard');
+          if (backExitTimer) clearTimeout(backExitTimer);
+          backExitTimer = setTimeout(function () {
+            backExitReady = false;
+          }, 2000);
+        }
+      });
+
       function openPhotoViewer(src) {
         if (!src) return;
         document.getElementById('photoViewerImg').src = src;
         document.getElementById('photoViewerModal').classList.remove('hidden');
+        pushAppHistoryState('photo');
       }
 
-      function closePhotoViewer() {
+      function closePhotoViewer(fromPop) {
         document.getElementById('photoViewerModal').classList.add('hidden');
       }
 
-      function switchTab(tab) {
+      function switchTab(tab, fromPop) {
+        if (tab === 'history' && (!currentUser || currentUser.role !== '관리자')) {
+          tab = 'record';
+        }
+        var prevTab = activeTab;
         activeTab = tab;
         document.getElementById('tabRecord').classList.toggle('hidden', tab !== 'record');
         document.getElementById('tabCalendar').classList.toggle('hidden', tab !== 'calendar');
         document.getElementById('tabStats').classList.toggle('hidden', tab !== 'stats');
+        document.getElementById('tabHistory').classList.toggle('hidden', tab !== 'history');
 
         document.getElementById('tabBtnRecord').classList.toggle('active', tab === 'record');
         document.getElementById('tabBtnCalendar').classList.toggle('active', tab === 'calendar');
         document.getElementById('tabBtnStats').classList.toggle('active', tab === 'stats');
+        document.getElementById('tabBtnHistory').classList.toggle('active', tab === 'history');
+
+        if (!fromPop && prevTab !== tab && tab !== 'record') {
+          pushAppHistoryState('tab-' + tab);
+        }
 
         if (tab === 'calendar') renderCalendar();
         if (tab === 'stats') renderStats();
+        if (tab === 'history') {
+          renderHistoryStats();
+          renderHistoryList();
+        }
       }
 
       function shiftMonth(delta) {
@@ -1263,6 +1378,7 @@
         document.getElementById('newItemLabel').value = '';
         document.getElementById('itemModalError').textContent = '';
         document.getElementById('itemModal').classList.remove('hidden');
+        pushAppHistoryState('item-modal');
         setTimeout(function () { document.getElementById('newItemLabel').focus(); }, 50);
       }
 
@@ -1380,7 +1496,8 @@
         document.getElementById('dateChildGrid').className = isAdmin ? 'grid-2' : '';
         document.getElementById('targetChildGroup').classList.toggle('hidden', !isAdmin);
         document.getElementById('filterChild').classList.toggle('hidden', !isAdmin);
-        document.getElementById('historyBtn').classList.toggle('hidden', !isAdmin);
+        document.getElementById('tabBtnHistory').classList.toggle('hidden', !isAdmin);
+        document.getElementById('navTabs').classList.toggle('cols-4', isAdmin);
         document.getElementById('calAdminBar').classList.toggle('hidden', !isAdmin);
         document.getElementById('statAdminBar').classList.toggle('hidden', !isAdmin);
 
@@ -1400,6 +1517,8 @@
         viewYear = Number(today.slice(0, 4));
         viewMonth = Number(today.slice(5, 7));
 
+        switchTab('record', true);
+        setupBackGuard();
         renderDashboard(res);
       }
 
@@ -1435,6 +1554,10 @@
         renderList();
         if (activeTab === 'calendar') renderCalendar();
         if (activeTab === 'stats') renderStats();
+        if (activeTab === 'history') {
+          renderHistoryStats();
+          renderHistoryList();
+        }
       }
 
       function buildEditHistoryIndex() {
@@ -1466,6 +1589,10 @@
         renderList();
         if (activeTab === 'calendar') renderCalendar();
         if (activeTab === 'stats') renderStats();
+        if (activeTab === 'history') {
+          renderHistoryStats();
+          renderHistoryList();
+        }
       }
 
       function renderBalanceCards() {
@@ -1486,20 +1613,36 @@
         }).join('');
       }
 
+      function formatKoreanDateLabel(ymd) {
+        if (!ymd || ymd.length < 10) return ymd || '';
+        var p = ymd.split('-');
+        var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        var dows = ['일', '월', '화', '수', '목', '금', '토'];
+        var today = getTodayString();
+        var prefix = (ymd === today) ? '오늘 · ' : '';
+        return prefix + Number(p[1]) + '월 ' + Number(p[2]) + '일 (' + dows[dt.getDay()] + ')';
+      }
+
       function renderRecordItemHtml(r, idx, isAdmin) {
         var isIncome = r.type === '수입';
         var sign = isIncome ? '+' : '-';
         var amtClass = isIncome ? 'amount-in' : 'amount-out';
         var rowTypeClass = isIncome ? 'type-in' : 'type-out';
-        var typeTag = isIncome ? '<span class="tag-pill tag-in">입금</span>' : '<span class="tag-pill tag-out">지출</span>';
+        var dotHtml = isIncome
+          ? '<div class="type-dot in">입금</div>'
+          : '<div class="type-dot out">지출</div>';
         var photoTag = r.photoId ? '<span class="tag-pill tag-photo">📷 사진</span>' : '';
 
         var edits = (isAdmin && r.recordTime && editHistoryByRecordKey[r.recordTime]) ? editHistoryByRecordKey[r.recordTime] : [];
         var editTag = edits.length > 0 ? '<span class="tag-pill tag-edit">수정 ' + edits.length + '회</span>' : '';
 
-        var metaParts = [escapeHtml(r.date)];
+        var metaParts = [];
         if (isAdmin) metaParts.push(escapeHtml(r.child));
         if (r.enteredBy && r.enteredBy !== r.child) metaParts.push('입력: ' + escapeHtml(r.enteredBy));
+        else if (isAdmin) metaParts.push('본인 입력');
+        if (r.recordTime && r.recordTime.indexOf(' ') !== -1 && r.recordTime.indexOf('TMP_') !== 0) {
+          metaParts.push(escapeHtml(r.recordTime.slice(11, 16)));
+        }
 
         var inlineDiffHtml = '';
         if (isAdmin && edits.length > 0) {
@@ -1507,21 +1650,25 @@
           var dStr = '';
           if (latest.delta !== null && typeof latest.delta !== 'undefined') {
             var dn = Number(latest.delta);
-            dStr = ' (' + (dn >= 0 ? '+' : '') + dn.toLocaleString() + '원)';
+            dStr = ' · 변동 ' + (dn >= 0 ? '+' : '') + dn.toLocaleString() + '원';
           }
           inlineDiffHtml =
             '<div class="inline-diff-box">' +
-              '<strong>↳ 수정이력 비교:</strong> 이전 [' + escapeHtml(latest.before) + ']' + escapeHtml(dStr) +
-              '<br/><span style="color:#92400e;">' + escapeHtml(latest.time) + ' · 작업자 ' + escapeHtml(latest.actor) + '</span>' +
+              '<strong>수정 전:</strong> ' + escapeHtml(latest.before) +
+              '<br/><strong>수정 후:</strong> ' + escapeHtml(latest.after) + escapeHtml(dStr) +
+              '<div style="color:#92400e;margin-top:2px;">' + escapeHtml(latest.time) + ' · 작업자 ' + escapeHtml(latest.actor) + '</div>' +
             '</div>';
         }
 
         return (
           '<div class="record-item ' + rowTypeClass + '" onclick="openEditModalByObj(' + idx + ')">' +
             '<div class="record-main">' +
-              '<div>' +
-                '<div class="record-title">' + typeTag + ' ' + escapeHtml(r.item) + ' ' + photoTag + ' ' + editTag + '</div>' +
-                '<div class="record-meta">' + metaParts.join(' · ') + '</div>' +
+              '<div class="record-left">' +
+                dotHtml +
+                '<div class="record-info">' +
+                  '<div class="record-title">' + escapeHtml(r.item) + ' ' + photoTag + ' ' + editTag + '</div>' +
+                  '<div class="record-meta">' + metaParts.join(' · ') + '</div>' +
+                '</div>' +
               '</div>' +
               '<div class="' + amtClass + '">' + sign + Number(r.amount || 0).toLocaleString() + '원</div>' +
             '</div>' +
@@ -1548,17 +1695,41 @@
         });
         sumEl.innerHTML =
           '총합: <span class="txt-in">입금 +' + totalIn.toLocaleString() + '원</span> · ' +
-          '<span class="txt-out">지출 -' + totalOut.toLocaleString() + '원</span> · 누르면 수정/삭제';
+          '<span class="txt-out">지출 -' + totalOut.toLocaleString() + '원</span>';
 
-        var displayList = filtered.slice(0, isAdmin ? 50 : 30);
+        var displayList = filtered.slice(0, isAdmin ? 60 : 40);
         window._visibleRecords = displayList;
 
         if (displayList.length === 0) {
           listEl.innerHTML = '<div class="empty-msg">아직 기록된 내역이 없습니다.</div>';
           return;
         }
-        listEl.innerHTML = displayList.map(function (r, idx) {
-          return renderRecordItemHtml(r, idx, isAdmin);
+
+        // 날짜별 그룹핑으로 가독성 향상
+        var groups = [];
+        var groupMap = {};
+        displayList.forEach(function (r, idx) {
+          var d = r.date || '날짜 없음';
+          if (!groupMap[d]) {
+            groupMap[d] = { date: d, inSum: 0, outSum: 0, entries: [] };
+            groups.push(groupMap[d]);
+          }
+          if (r.type === '수입') groupMap[d].inSum += Number(r.amount || 0);
+          else groupMap[d].outSum += Number(r.amount || 0);
+          groupMap[d].entries.push({ rec: r, idx: idx });
+        });
+
+        listEl.innerHTML = groups.map(function (g) {
+          var subParts = [];
+          if (g.inSum > 0) subParts.push('<span class="txt-in">+' + g.inSum.toLocaleString() + '</span>');
+          if (g.outSum > 0) subParts.push('<span class="txt-out">-' + g.outSum.toLocaleString() + '</span>');
+          return (
+            '<div class="date-group-hdr">' +
+              '<span>' + escapeHtml(formatKoreanDateLabel(g.date)) + '</span>' +
+              '<span class="date-group-sub">' + subParts.join(' ') + '</span>' +
+            '</div>' +
+            g.entries.map(function (e) { return renderRecordItemHtml(e.rec, e.idx, isAdmin); }).join('')
+          );
         }).join('');
       }
 
@@ -1948,6 +2119,7 @@
 
         resetDeleteConfirm();
         document.getElementById('editModal').classList.remove('hidden');
+        pushAppHistoryState('edit-modal');
       }
 
       function closeEditModal() {
@@ -2068,18 +2240,7 @@
         });
       }
 
-      /* ========== 부모 전용 감사 이력 모달 ========== */
-      function openHistoryModal() {
-        if (!currentUser || currentUser.role !== '관리자') return;
-        renderHistoryStats();
-        renderHistoryList();
-        document.getElementById('historyModal').classList.remove('hidden');
-      }
-
-      function closeHistoryModal() {
-        document.getElementById('historyModal').classList.add('hidden');
-      }
-
+      /* ========== 부모 전용 감사 이력 탭 ========== */
       function renderHistoryStats() {
         var box = document.getElementById('historyChildStats');
         var names = Object.keys(childStatsMap || {});
@@ -2173,6 +2334,7 @@
         document.getElementById('pwConfirm').value = '';
         document.getElementById('pwError').textContent = '';
         document.getElementById('pwModal').classList.remove('hidden');
+        pushAppHistoryState('pw-modal');
       }
 
       function closePwModal() {
